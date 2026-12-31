@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dix secondes, le blind test rap FR</title>
+<style>
+:root{
+  --bleu:#2430c9; --nuit:#141b78; --blanc:#fff; --encre:#10143f;
+  --jaune:#ffd83d; --vert:#12a05c; --rouge:#e0263c; --doux:#c9cefb;
+  --titre:"Arial Black","Archivo Black",Impact,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;background:var(--bleu);color:var(--blanc);font:500 16px/1.4 "Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+
+#accueil{max-width:1080px;margin:auto;padding:40px 20px 60px}
+#accueil h1{font-size:clamp(2.4rem,8vw,5rem)}
+#accueil>p{margin:14px 0 32px;max-width:52ch;color:var(--doux);font-size:1.1rem}
+#artistes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.artiste{background:var(--nuit);border-radius:14px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
+.artiste:hover{transform:translateY(-4px)}
+.artiste:hover .nom{color:var(--jaune)}
+.artiste img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--nuit)}
+.artiste span{display:block;padding:0 12px}
+.artiste .nom{font-weight:800;font-size:1.05rem;padding-top:10px}
+.artiste .record{color:var(--doux);font-size:.875rem;padding-bottom:12px}
+
+.colonne{max-width:560px;margin:auto;padding:20px}
+.barre{display:flex;justify-content:space-between;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.barre b{font-size:1.25rem}
+.lien{background:none;padding:10px 0;color:var(--doux);text-decoration:underline;text-underline-offset:3px}
+#etapes{display:flex;gap:5px;margin:12px 0 22px}
+#etapes i{flex:1;height:6px;border-radius:3px;background:var(--nuit)}
+#etapes .ici{background:var(--blanc)} #etapes .ok{background:#3ddb91} #etapes .non{background:#ff6b7c}
+#scene{display:flex;align-items:center;gap:20px;min-height:132px;margin-bottom:20px}
+#chrono{flex:none;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--jaune) calc(var(--p,1)*360deg),var(--nuit) 0)}
+#chrono span{width:98px;height:98px;border-radius:50%;background:var(--bleu);display:grid;place-items:center;
+  font:900 2.8rem var(--titre);font-variant-numeric:tabular-nums}
+#scene h2{font-size:clamp(1.5rem,6vw,2.1rem);overflow-wrap:anywhere}
+#message{color:var(--doux);margin-top:6px}
+#message.gain{color:var(--jaune);font-weight:800;font-size:1.25rem}
+#choix{display:grid;gap:10px}
+.option{display:flex;align-items:center;gap:14px;width:100%;padding:9px;border-radius:14px;background:var(--blanc);color:var(--encre);
+  text-align:left;font-weight:700;font-size:1.08rem}
+.option img{width:60px;height:60px;border-radius:8px;background:var(--doux);flex:none}
+.option span{flex:1;min-width:0;overflow-wrap:anywhere}
+.option em{font-style:normal;font-size:.9rem;padding-right:8px}
+.option:not(:disabled):hover{background:var(--jaune)}
+.option:disabled{cursor:default;color:var(--encre);opacity:.55}
+.option.vraie{background:var(--vert);color:#fff;opacity:1}
+.option.fausse{background:var(--rouge);color:#fff;opacity:1}
+.action{background:var(--jaune);color:var(--encre);font-weight:800;padding:14px 22px;border-radius:12px}
+#debloquer{margin-bottom:16px;width:100%}
+
+#fin h2{font-size:clamp(3rem,15vw,5.2rem);font-variant-numeric:tabular-nums;margin-top:6px}
+#bilan{margin:8px 0 22px;color:var(--doux);font-size:1.1rem}
+.boutons{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.action.second{background:var(--nuit);color:#fff}
+#recap{list-style:none;padding:0}
+#recap li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #4a55e0}
+#recap img{width:44px;height:44px;border-radius:6px}
+#recap span{flex:1;min-width:0;overflow-wrap:anywhere}
+#recap b{font-variant-numeric:tabular-nums}
+#recap .zero{color:var(--doux);font-weight:500}
+
+#attente{min-height:80vh;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:20px}
+footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px}
+@media(max-width:420px){#artistes{grid-template-columns:1fr 1fr}#chrono{width:100px;height:100px}#chrono span{width:78px;height:78px;font-size:2.1rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="accueil">
+    <h1>Dix secondes pour trouver le titre</h1>
+    <p>Choisis un artiste. Tu entends un extrait, tu as 4 réponses. Plus tu réponds vite, plus tu marques de points.</p>
+    <div id="artistes"></div>
+  </section>
+
+  <section id="attente" hidden>
+    <h2 id="attenteTexte"></h2>
+    <button class="action" id="attenteRetour" hidden>Retour aux artistes</button>
+  </section>
+
+  <section id="jeu" class="colonne" hidden>
+    <div class="barre"><button class="lien" id="quitter">Quitter</button><span id="numero"></span><b id="score"></b></div>
+    <div id="etapes"></div>
+    <div id="scene">
+      <div id="chrono" role="timer"><span id="secondes">10</span></div>
+      <div><h2 id="nomArtiste"></h2><p id="message" aria-live="polite"></p></div>
+    </div>
+    <button class="action" id="debloquer" hidden>Lancer le son</button>
+    <div id="choix"></div>
+  </section>
+
+  <section id="fin" class="colonne" hidden>
+    <p id="finArtiste"></p>
+    <h2 id="finScore"></h2>
+    <p id="bilan"></p>
+    <div class="boutons"><button class="action" id="rejouer">Rejouer</button><button class="action second" id="changer">Changer d'artiste</button></div>
+    <ol id="recap"></ol>
+  </section>
+</main>
+<footer>Extraits et pochettes fournis par Deezer</footer>
+
+<script>
+// ---------- Réglages ----------
+const NB_QUESTIONS = 10;
+const DUREE = 10;            // secondes pour répondre
+const POINTS_MAX = 1000;     // réponse instantanée
+const POINTS_MIN = 100;      // bonne réponse à la dernière seconde
+const NB_TITRES = 50;        // on pioche dans les N titres les plus écoutés
+const PAUSE = 3200;          // ms pendant lesquelles la bonne réponse reste affichée
+// Pour ajouter un artiste : [identifiant Deezer, nom]. L'identifiant est dans l'adresse deezer.com/artist/...
+const ARTISTES = [
+  [121672292,"Werenoi"],[1191615,"Jul"],[7365500,"Josman"],[337973,"Bouss"],
+  [5542343,"Ninho"],[390,"Booba"],[162665,"SCH"],[1519461,"PNL"],
+  [9197980,"Damso"],[8873540,"Gazo"],[13918545,"Tiakola"],[1479842,"PLK"],
+  [604107,"SDM"],[1412564,"Nekfeu"],[171998,"Hamza"],[4510044,"Laylow"],
+  [5288900,"Niska"],[68553672,"So La Lune"],[13962203,"Zola"],[455796,"Leto"],
+  [9930130,"Djadja & Dinaz"],[8909272,"Aya Nakamura"],[259467,"Orelsan"],[4429712,"GIMS"],
+  [4448630,"Maes"],[14621667,"Koba LaD"],[2957,"Zed"]
+];
+
+// ---------- Outils ----------
+const $ = id => document.getElementById(id);
+const nb = n => n.toLocaleString("fr-FR");
+const melange = t => { t=[...t]; for(let i=t.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t[i],t[j]]=[t[j],t[i]]} return t; };
+const el = (balise, classe, texte) => { const e=document.createElement(balise); if(classe)e.className=classe; if(texte!=null)e.textContent=texte; return e; };
+const pochette = url => { const i=el("img"); i.src=url; i.alt=""; return i; };
+const memoire = {
+  lire(id){ try{return +localStorage.getItem("record-"+id)||0}catch{return 0} },
+  ecrire(id,v){ try{localStorage.setItem("record-"+id,v)}catch{} }
+};
+function montrer(id){ for(const s of ["accueil","attente","jeu","fin"]) $(s).hidden = s!==id; scrollTo(0,0); }
+
+// Deezer n'autorise pas fetch() depuis une page, mais accepte le JSONP.
+let compteur = 0;
+function deezer(chemin){
+  return new Promise((ok,ko)=>{
+    const nom="dz"+(++compteur), s=el("script");
+    const fini=()=>{ clearTimeout(limite); s.remove(); window[nom]=()=>{}; };
+    const limite=setTimeout(()=>{fini();ko(new Error("délai dépassé"))},10000);
+    window[nom]=d=>{ fini(); d.error?ko(new Error(d.error.message)):ok(d); };
+    s.onerror=()=>{fini();ko(new Error("réseau"))};
+    s.src=`https://api.deezer.com/${chemin}${chemin.includes("?")?"&":"?"}output=jsonp&callback=${nom}`;
+    document.head.append(s);
+  });
+}
+
+async function chargerTitres(id){
+  const {data} = await deezer(`artist/${id}/top?limit=100`);
+  const vus=new Set(), titres=[];
+  for(const t of data){
+    const nom=(t.title_short||t.title).trim();
+    const cle=nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[([].*$/,"").replace(/\s-\s.*$/,"").replace(/[^a-z0-9]/g,"")||nom;
+    if(t.artist.id!==id || !t.preview || vus.has(cle)) continue;
+    vus.add(cle);
+    titres.push({nom, son:t.preview, image:t.album.cover_medium});
+  }
+  return titres.slice(0,NB_TITRES);
+}
+
+// ---------- Partie ----------
+const audio = new Audio();
+let partie = null;   // l'objet change à chaque partie : les anciens minuteurs s'arrêtent seuls
+
+async function lancer(artiste){
+  const [id,nom]=artiste;
+  // Lecture d'un silence pendant le clic, pour que le navigateur autorise le son ensuite
+  audio.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  audio.play().catch(()=>{});
+  const p = partie = {artiste, score:0, index:-1, resultats:[], ouverte:false};
+  $("attenteTexte").textContent=`On prépare les sons de ${nom}…`; $("attenteRetour").hidden=true;
+  montrer("attente");
+  try{
+    p.titres=await chargerTitres(id);
+    if(p.titres.length<4) throw new Error("pas assez de titres");
+  }catch(e){
+    if(partie!==p) return;
+    $("attenteTexte").textContent="Impossible de charger les sons. Vérifie ta connexion ou ton bloqueur de pub, puis réessaie.";
+    $("attenteRetour").hidden=false; return;
+  }
+  if(partie!==p) return;
+  p.reserve=melange(p.titres);
+  p.questions=p.reserve.splice(0,NB_QUESTIONS);
+  $("nomArtiste").textContent=nom;
+  montrer("jeu"); suivante(p);
+}
+
+function suivante(p){
+  if(partie!==p) return;
+  if(++p.index>=p.questions.length) return terminer(p);
+  poser(p);
+}
+
+function poser(p){
+  const titre=p.questions[p.index];
+  p.ouverte=false; p.debut=null;
+  const essai=p.essai=(p.essai||0)+1;
+  $("numero").textContent=`${p.index+1} sur ${p.questions.length}`;
+  $("score").textContent=`${nb(p.score)} pts`;
+  $("etapes").replaceChildren(...p.questions.map((_,i)=>el("i", i===p.index?"ici":p.resultats[i]?(p.resultats[i].points?"ok":"non"):"")));
+  $("message").className=""; $("message").textContent="Chargement du son…";
+  $("debloquer").hidden=true;
+  chrono(DUREE);
+
+  const options=melange([titre,...melange(p.titres.filter(t=>t!==titre)).slice(0,3)]);
+  p.boutons=options.map(t=>{
+    const b=el("button","option"); b.disabled=true;
+    b.append(pochette(t.image),el("span","",t.nom),el("em"));
+    b.onclick=()=>repondre(p,t); b.titre=t; return b;
+  });
+  $("choix").replaceChildren(...p.boutons);
+
+  const valable=()=>partie===p && p.essai===essai;
+  const secours=setTimeout(()=>{ if(valable()&&!p.debut&&$("debloquer").hidden) remplacer(p); },9000);
+  audio.onplaying=()=>{   // le chrono démarre seulement quand on entend le son
+    if(!valable()||p.debut) return;
+    clearTimeout(secours);
+    p.debut=performance.now(); p.ouverte=true;
+    $("debloquer").hidden=true; $("message").textContent="Quel est ce titre ?";
+    p.boutons.forEach(b=>b.disabled=false);
+    tic(p,essai);
+  };
+  audio.onerror=()=>{ clearTimeout(secours); if(valable()&&!p.debut) remplacer(p); };
+  audio.src=titre.son;
+  jouer(valable);
+
+  const apres=p.questions[p.index+1];
+  if(apres){ const a=new Audio(); a.preload="auto"; a.src=apres.son; p.precharge=a; }
+}
+
+function jouer(valable){
+  audio.play().catch(e=>{
+    if(valable() && e.name==="NotAllowedError"){
+      $("message").textContent="Ton navigateur a bloqué le son."; $("debloquer").hidden=false;
+      $("debloquer").onclick=()=>jouer(valable);
+    }
+  });
+}
+
+// Extrait illisible : on prend un autre titre à la place
+function remplacer(p){
+  const autre=p.reserve.pop();
+  if(autre){ p.questions[p.index]=autre; poser(p); return; }
+  arreter(); $("attenteTexte").textContent="Les extraits ne se chargent plus. Réessaie dans un instant.";
+  $("attenteRetour").hidden=false; montrer("attente");
+}
+
+function chrono(reste){
+  $("chrono").style.setProperty("--p",reste/DUREE);
+  $("secondes").textContent=Math.ceil(reste);
+}
+
+function tic(p,essai){
+  if(partie!==p||p.essai!==essai||!p.ouverte) return;
+  const reste=Math.max(0,DUREE-(performance.now()-p.debut)/1000);
+  chrono(reste);
+  if(reste===0) return repondre(p,null);
+  setTimeout(()=>tic(p,essai),50);
+}
+
+function repondre(p,choix){
+  if(partie!==p||!p.ouverte) return;
+  p.ouverte=false;
+  const titre=p.questions[p.index];
+  const temps=Math.min(DUREE,(performance.now()-p.debut)/1000);
+  const juste=choix===titre && temps<DUREE;
+  const points=juste?Math.round(POINTS_MIN+(POINTS_MAX-POINTS_MIN)*(1-temps/DUREE)):0;
+  p.score+=points;
+  p.resultats[p.index]={titre,points,temps};
+  for(const b of p.boutons){
+    b.disabled=true;
+    if(b.titre===titre){ b.classList.add("vraie"); b.lastChild.textContent="Bonne réponse"; }
+    else if(b.titre===choix){ b.classList.add("fausse"); b.lastChild.textContent="Raté"; }
+  }
+  $("etapes").children[p.index].className=juste?"ok":"non";
+  $("score").textContent=`${nb(p.score)} pts`;
+  $("message").textContent=juste?`+${nb(points)} pts en ${temps.toFixed(1).replace(".",",")} s`:choix?"Raté, 0 pt":"Temps écoulé, 0 pt";
+  if(juste) $("message").className="gain";
+  setTimeout(()=>suivante(p),PAUSE);
+}
+
+function arreter(){ partie=null; audio.pause(); audio.onplaying=audio.onerror=null; }
+
+function terminer(p){
+  arreter();
+  const [id,nom]=p.artiste, bons=p.resultats.filter(r=>r.points).length, ancien=memoire.lire(id);
+  if(p.score>ancien) memoire.ecrire(id,p.score);
+  $("finArtiste").textContent=nom;
+  $("finScore").textContent=`${nb(p.score)} pts`;
+  $("bilan").textContent=`${bons} sur ${p.questions.length} trouvés. `+(p.score>ancien?"C'est ton nouveau record.":`Ton record : ${nb(ancien)} pts.`);
+  $("recap").replaceChildren(...p.resultats.map(r=>{
+    const li=el("li"); li.append(pochette(r.titre.image),el("span","",r.titre.nom),el("b",r.points?"":"zero",r.points?`+${nb(r.points)}`:"0")); return li;
+  }));
+  $("rejouer").onclick=()=>lancer(p.artiste);
+  montrer("fin");
+}
+
+function accueil(){
+  arreter();
+  $("artistes").replaceChildren(...ARTISTES.map(a=>{
+    const [id,nom]=a, r=memoire.lire(id), b=el("button","artiste");
+    const i=pochette(`https://api.deezer.com/artist/${id}/image?size=big`); i.loading="lazy";
+    b.append(i,el("span","nom",nom),el("span","record",r?`Record ${nb(r)} pts`:"Pas encore joué"));
+    b.onclick=()=>lancer(a); return b;
+  }));
+  montrer("accueil");
+}
+$("quitter").onclick=$("changer").onclick=$("attenteRetour").onclick=accueil;
+addEventListener("keydown",e=>{ if(partie?.ouverte && !e.repeat && "1234".includes(e.key)) partie.boutons[e.key-1]?.click(); });
+accueil();
+</script>
+</body>
+</html>
