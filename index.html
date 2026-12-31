@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Un blind test rap FR contre la montre, et un vote entre potes pour élire l'hymne de l'année.">
+<meta name="description" content="Un blind test contre la montre, du rap à la pop, et un vote entre potes pour élire l'hymne de l'année.">
 <meta name="theme-color" content="#2430c9">
 <meta property="og:title" content="Dix secondes, les jeux de musique entre potes">
-<meta property="og:description" content="Un blind test rap FR contre la montre, et un vote entre potes pour élire l'hymne de l'année.">
+<meta property="og:description" content="Un blind test contre la montre, du rap à la pop, et un vote entre potes pour élire l'hymne de l'année.">
 <meta property="og:image" content="https://nsantos-cloux.github.io/blind-test-rap/icone-512.png">
 <meta name="apple-mobile-web-app-title" content="Dix secondes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,8 +26,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
 h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
 
-#menu,#accueil,#annees{max-width:1080px;margin:auto;padding:40px 20px 60px}
-#menu h1,#accueil h1,#annees h1{font-size:clamp(2.4rem,8vw,5rem)}
+#menu,#styles,#accueil,#annees{max-width:1080px;margin:auto;padding:40px 20px 60px}
+#menu h1,#styles h1,#accueil h1,#annees h1{font-size:clamp(2.4rem,8vw,5rem)}
 #accueil>p,#annees>p{margin:14px 0 32px;max-width:52ch;color:var(--doux);font-size:1.1rem}
 #artistes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .artiste{background:var(--nuit);border-radius:14px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
@@ -90,6 +90,17 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 #joueurs button{width:48px;height:48px;border-radius:12px;background:var(--nuit);font-size:1.5rem;font-weight:800}
 #joueurs button:disabled{opacity:.4;cursor:default}
 #joueurs output{font:900 2rem var(--titre);min-width:1.6em;text-align:center}
+#listeStyles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:32px}
+.style{position:relative;display:block;padding:0;border-radius:16px;overflow:hidden;background:var(--nuit);text-align:left;transition:transform .15s}
+.style:hover{transform:translateY(-4px)}
+.style .photos{display:grid;grid-template-columns:repeat(4,1fr)}
+.style img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.style .bas{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px}
+.style strong{font:900 1.35rem/1.1 var(--titre);letter-spacing:-.02em}
+.style:hover strong{color:var(--jaune)}
+.style small{color:var(--doux);font-size:.875rem;white-space:nowrap}
+#recherche{width:100%;max-width:420px;font:inherit;font-size:1.05rem;padding:14px 16px;border:0;border-radius:12px;margin:-8px 0 24px;color:var(--encre);background:var(--blanc)}
+#accueil>#aucun{margin:0}
 #listeAnnees{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 #listeAnnees button{background:var(--blanc);color:var(--encre);border-radius:14px;padding:24px 0;font:900 1.9rem var(--titre)}
 #listeAnnees button:hover{background:var(--jaune)}
@@ -135,7 +146,7 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
   <section id="menu">
     <h1>À quoi on joue ?</h1>
     <div id="jeux">
-      <button class="carte" id="versQuiz"><span class="grand">10 s</span><strong>Blind test rap FR</strong><span class="texte">Choisis un artiste et trouve le titre avant la fin du chrono.</span></button>
+      <button class="carte" id="versQuiz"><span class="grand">10 s</span><strong>Blind test</strong><span class="texte">Rap, pop, reggaeton, rock… Choisis un artiste et trouve le titre avant la fin du chrono.</span></button>
       <button class="carte claire" id="versHymne"><span class="grand">N° 1</span><strong>L'hymne de l'année</strong><span class="texte">Écoutez 10 tubes d'une année tirés au hasard, puis votez entre potes.</span></button>
     </div>
     <button class="action" id="installer" hidden>Installer l'app</button>
@@ -175,17 +186,25 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
     <ol id="classement"></ol>
   </section>
 
-  <section id="accueil" hidden>
+  <section id="styles" hidden>
     <button class="lien versMenu">Retour aux jeux</button>
-    <h1>Dix secondes pour trouver le titre</h1>
+    <h1>Tu écoutes quoi ?</h1>
+    <div id="listeStyles"></div>
+  </section>
+
+  <section id="accueil" hidden>
+    <button class="lien" id="versStyles">Retour aux styles</button>
+    <h1 id="nomStyle"></h1>
     <p>Choisis un artiste. Tu entends un extrait, tu as 4 réponses. Plus tu réponds vite, plus tu marques de points.</p>
+    <input id="recherche" type="search" placeholder="Chercher un artiste" aria-label="Chercher un artiste" autocomplete="off" hidden>
     <div id="artistes"></div>
+    <p id="aucun" hidden>Aucun artiste trouvé. Essaie un autre nom.</p>
   </section>
 
   <section id="defi" class="colonne" hidden>
     <h2 id="defiTitre"></h2>
     <p>Score à battre : <strong id="defiScore"></strong>. Tu auras les mêmes questions et les mêmes réponses.</p>
-    <div class="boutons"><button class="action" id="relever">Relever le défi</button><button class="action second" id="refuser">Voir les artistes</button></div>
+    <div class="boutons"><button class="action" id="relever">Relever le défi</button><button class="action second" id="refuser">Voir les styles</button></div>
   </section>
 
   <section id="attente" hidden>
@@ -225,16 +244,99 @@ const POINTS_MIN = 100;      // bonne réponse à la dernière seconde
 const NB_TITRES = 50;        // on pioche dans les N titres les plus écoutés
 const SITE = "https://nsantos-cloux.github.io/blind-test-rap/"; // adresse utilisée dans les liens de défi
 const PAUSE = 3200;          // ms pendant lesquelles la bonne réponse reste affichée
-// Pour ajouter un artiste : [identifiant Deezer, nom]. L'identifiant est dans l'adresse deezer.com/artist/...
-const ARTISTES = [
-  [121672292,"Werenoi"],[1191615,"Jul"],[7365500,"Josman"],[337973,"Bouss"],
-  [5542343,"Ninho"],[390,"Booba"],[162665,"SCH"],[1519461,"PNL"],
-  [9197980,"Damso"],[8873540,"Gazo"],[13918545,"Tiakola"],[1479842,"PLK"],
-  [604107,"SDM"],[1412564,"Nekfeu"],[171998,"Hamza"],[4510044,"Laylow"],
-  [5288900,"Niska"],[68553672,"So La Lune"],[13962203,"Zola"],[455796,"Leto"],
-  [9930130,"Djadja & Dinaz"],[8909272,"Aya Nakamura"],[259467,"Orelsan"],[4429712,"GIMS"],
-  [4448630,"Maes"],[14621667,"Koba LaD"],[2957,"Zed"],[132179322,"Jolagreen23"]
+// Pour ajouter un artiste dans un style : [identifiant Deezer, nom]. L'identifiant est dans l'adresse deezer.com/artist/...
+// Le 3e élément (code de la photo) est facultatif.
+const STYLES = [
+  ["Rap FR",[
+    [121672292,"Werenoi","c9a941ffdfec123385b9e0b8b20f9ac0"], [1191615,"Jul","16eb681d72934d4db17088dfc216669d"], [7365500,"Josman","e9630e8b96ef8bae99192df7d7936d34"],
+    [337973,"Bouss","76f414b6e2dba3ff2d0e7c4b4dd87bc4"], [5542343,"Ninho","7601c5c0e2bd16cb585898316fd0dfec"], [390,"Booba","38b687e97c6874e744d305ef2ca8d0d0"],
+    [162665,"SCH","50e50c8c9204a9bb953303de2ff52fe8"], [1519461,"PNL","9277fdce45b79945918c24f69cb6e8e3"], [9197980,"Damso","f1a596b126611260994271ce4cb54bb0"],
+    [8873540,"Gazo","54c1dc208f92240e9d56b595708ed284"], [13918545,"Tiakola","0df16db136e7417eeef74988208859c3"], [1479842,"PLK","f57f9dca944e55afdd99802491c49823"],
+    [604107,"SDM","330038fdb64b558777faf2fc04a78389"], [1412564,"Nekfeu","0c093e137a288db8d08133ecf092c213"], [171998,"Hamza","943814c7c1558fd0afd0aafbc2ebef03"],
+    [4510044,"Laylow","7a8550a5d466bd24afa4cbeb646ec510"], [5288900,"Niska","f03af182a46b9f16be9c3a16d0771286"], [68553672,"So La Lune","d930d123b3c5f7162c334526baece108"],
+    [13962203,"Zola","5d4f7e9995868d0cc9b23259a681f7f8"], [455796,"Leto","1167ea13ff15793dab8528f7cef9e9ac"], [9930130,"Djadja & Dinaz","b7c945a7b8143161b5e112d6dac78e24"],
+    [8909272,"Aya Nakamura","c8bca3e6aed3da8de8cbe0edd91bc156"], [259467,"Orelsan","cb21b6617783e6050240ba76ca9b3034"], [4429712,"GIMS","ba02785ee0a58180ca0e8dd37190d107"],
+    [4448630,"Maes","14c919011b4dc5575aa64bcf7311aa5d"], [14621667,"Koba LaD","93372c1fdc04dba60644e7d6b4e238e3"], [2957,"Zed","dbebf5dee266c21c327ead6c0d56f3fa"],
+    [132179322,"Jolagreen23","ee7069da951e11e206128ffb55e1f3d7"]
+  ]],
+  ["Rap US",[
+    [246791,"Drake","eb0ed5b21d1ea5af021fc074ded0e91f"], [525046,"Kendrick Lamar","be0a7c550567f4af0ed202d7235b74d6"], [4495513,"Travis Scott","8d8316146026d7e6ce377e314536df62"],
+    [13,"Eminem","0f30bbd33a680030054af004d698d6ac"], [230,"Kanye West","bb76c2ee3b068726ab4c37b0aabdb57a"], [6853403,"21 Savage","76b4cd56c7e94e8d2bdc3e2157e1080f"],
+    [165930,"Future","1a695ee9c2cb49fab81d408836100ff3"], [398521,"Lil Baby","40eb91eecca8f455b0ce06da80509775"], [7543848,"Post Malone","a5a8cca44e7eab2db7d44e039bed2574"],
+    [339209,"J. Cole","dc8d97f19855c8ea3f15ee6db784198e"], [10002824,"Playboi Carti","b90097972a60d9d8598a79a786be1a3a"], [1518490,"A$AP Rocky","5eebb137c5f4d0eb8fb5f9227e1b6288"],
+    [7101343,"Lil Uzi Vert","aee2db9a69abb62ae05b644d0ea68055"], [66,"50 Cent","58da3cca2d598e43c7a7823cf75277e5"], [167095,"2Pac","dc2743d871b5935004292eed2cd55f68"],
+    [2519,"The Notorious B.I.G.","87e928a899c183eb10f1da14db7485dd"], [3,"Snoop Dogg","ecee555cd9f4af2617272852ff8562d2"], [14456487,"Juice Wrld","2ecf2968fbbc8eb042b241b8e60e5d7e"],
+    [9822974,"XXXTentacion","62e6edfaf5461eeb5b7310903229607a"], [58447102,"Pop Smoke","ba0332d0d6755b6def09154da8d1736b"], [382937,"Nicki Minaj","cf30ba4b709168aee196dcf16f259f22"],
+    [9064930,"Cardi B","af776cd99efbc010c3782030df0e7e1e"], [1194083,"Tyler, The Creator","5eceecd683beab6dd901a7931294a121"], [5578942,"Doja Cat","9e3a3b8792a04c4578da7b905ffeaf2b"]
+  ]],
+  ["Pop",[
+    [12246,"Taylor Swift","cc2495870fe1a792ad0cdb05501ad5ec"], [4050205,"The Weeknd","581693b4724a7fcfa754455101e13a44"], [564,"Rihanna","b78cdc205fae2641b89208e78b30e1b3"],
+    [145,"Beyoncé","0aa9d669be4e7310b8647afae37ffaab"], [1562681,"Ariana Grande","721d8fab84b315502de422b8d0901509"], [8706544,"Dua Lipa","877872aaf75694f11d53c318700ab2b5"],
+    [9635624,"Billie Eilish","8eab1a9a644889aabaca1e193e05f984"], [429675,"Bruno Mars","90f0b5b11df4f87ee878f38569b5995b"], [384236,"Ed Sheeran","d6bb84390641d8ae9118228d9544e53d"],
+    [288166,"Justin Bieber","fe097f693cebf1f882e3da79e99e3bf9"], [75491,"Lady Gaga","7565262f7661b0d762621a8d69ba6f49"], [144227,"Katy Perry","9c144bd1ed91b2a59c826cf1d1cde633"],
+    [5313805,"Harry Styles","1151dba9b3edc0633adf35b64c21713f"], [12436,"Miley Cyrus","fbf2cc06f54eb5d925983be756289836"], [1176900,"Sabrina Carpenter","4a9cdc7737e2a0e59b4917b47884b859"],
+    [11152580,"Olivia Rodrigo","2c9e480317183c037eaebcd7ba96daf4"], [75798,"Adele","e5fc443d2abc03b487234ba4de65a001"], [259,"Michael Jackson","97fae13b2b30e4aec2e8c9e0c7839d92"],
+    [160,"Shakira","69c569506a8ff6ab0edfecbd1adf94b0"], [1188,"Maroon 5","bbb526b9666c7e31dee295bcabbbdd8e"], [1147,"Justin Timberlake","c2b04e4f1d4036e896b67ad306008d66"],
+    [3469,"Sia","1c399cd2083ebcde65cd7b8a8e4c8331"], [483,"Britney Spears","caea45732bb52679494602c60430435a"], [292185,"Selena Gomez","26b3660183a4a626bb185a7089f090b4"]
+  ]],
+  ["Reggaeton",[
+    [10583405,"Bad Bunny","044a3f315b041864887a8dd8709e6926"], [4860761,"J Balvin","325eaa46bc25052d0e3d549d60cc8225"], [5297021,"KAROL G","5b0aab23f8d2856951a92f3a9faf70e3"],
+    [3839,"Daddy Yankee","a4f77d40d68cf544e74883b2bd904fce"], [4937383,"Ozuna","df2030b9e796f55f58d2c4b68aecb18f"], [1424602,"Maluma","69defce1be19bb2abf80cb7b1d936cdc"],
+    [11289472,"Rauw Alejandro","0e7b2b93b91789a054bc3f08bb3df3a8"], [1166311,"Feid","e629c93e03b3c225d8d52a42bae71537"], [7961888,"Anuel AA","d128822eb60817b362b9d6e8c696e933"],
+    [15691,"Nicky Jam","b1fb6dc2c446495917b88a1c63b4a0e3"], [725,"Don Omar","3edb52cebe741e547363a093e26d4655"], [75156,"Wisin & Yandel","c66afc8b2577dc7356e43422e5138ad0"],
+    [12029862,"Myke Towers","d3a7418b4e44bf8ee3ae268067a86f09"], [614223,"Farruko","c93e2234f65ba85d2bce80f82f3ffdc6"], [4698748,"Becky G","4592b032de9d1393fcd1c32780755372"],
+    [5536564,"Arcángel","100cfefb7a2040b4db01f90fbf969392"], [5412407,"Sech","df603ce80d18e234c1cfc66a14c1713e"], [215091,"Tito El Bambino","1416777e949918b9d9d2aa89d2d606fd"],
+    [1611773,"El Alfa","000d442d159dfea888bc4b905f17fb85"]
+  ]],
+  ["Rap espagnol",[
+    [12487862,"Bizarrap","e121c1ef9b1135e6a5b71c1e65ab10b4"], [10580067,"Rels B","d504648fd4842cfa7c89d9f835dac4e8"], [4902904,"Duki","795d09a17bc833425e4b88639bb931af"],
+    [8613614,"Eladio Carrión","98a7d648d71fca1e24ecd3b48866b017"], [1333264,"Trueno","40817904aa568c1b2a7335076ca7099b"], [111130212,"Morad","4c4e5e8049c0d7ff36e9fb8924dff724"],
+    [6705223,"Quevedo","79880cc1b999b15567e332203464c34e"], [5620251,"C. Tangana","e22bb9c67981fd3e6bcff160660c6bd5"], [15373,"Mala Rodríguez","29705d20e736f5d7a038ff4128fa987d"],
+    [6962549,"Nach","4c777b1f5472a1f07c0db862861c20ca"], [64519042,"Beny Jr","88b8d4e991dd61bbaf94be372114fabb"], [346661,"Kase.O","3c03502a8c2ffcb7ada1ccb9aee5212a"],
+    [7201,"SFDK","fdc54c5c6701ce1b31f36ff1e15b2fe8"], [8376040,"Dellafuente","84045880282df765f23d6d180271a4fe"], [7842146,"Natos y Waor","44ff8212b62a35236bf7619ca49a4d33"],
+    [10519937,"Ayax y Prok","b3025e0d73de3864746baaa6461f3164"], [6367732,"Yung Beef","5693c50f070e70676b9b291d71b7a1c8"], [14002639,"Delaossa","f55ce8c46aed50971f90f399a795e008"],
+    [8676992,"Recycled J","bc8fe73223c918547614526fb9655ee3"], [13877079,"Hoke","674576c6c494e542c10e7adc158b3f0f"]
+  ]],
+  ["Afro",[
+    [4338602,"Burna Boy","ad15b7f03325752d60db9e4d39c079ae"], [3933641,"Wizkid","171332ffcaa66c2b5583d7630297be88"], [125372,"Davido","bb20fa59263d537ce7a27160b8471aed"],
+    [5259966,"Rema","45262002b65a0bb0157aff134106c72b"], [13905711,"Tems","6afe2edff567600abf781c3d8a29344b"], [51305922,"Asake","29baf235626c8cd1cdc782c6d467aca8"],
+    [110616822,"Ayra Starr","dbbf92fde4a28452a455f885b065008e"], [903536,"CKay","032e7d03d75414baf8b73411e6679a13"], [245438,"Fally Ipupa","b10b2cc2f0241b7854d671e8354cc111"],
+    [1220981,"Tyla","24a1f0e2b55a08734fd38cc82089246c"], [56094992,"Omah Lay","e8ce64479eb3d7fc2853f7fd694cc999"], [2281211,"Tiwa Savage","000b73b13a9770fc7820ae0bf91607b4"],
+    [4674484,"Mr Eazi","3a6b88b04cc99aff2c01f1700b6f7811"], [15190997,"Fireboy DML","8c65afc80b39fb12976ebdb36b7e0095"], [734,"Magic System","de7ce17218a913079da4d45d53ada004"],
+    [84324,"Koffi Olomidé","990c9a9bc1cf5ac887c71447a765bf37"]
+  ]],
+  ["Variété française",[
+    [310260,"Stromae","3634186855460543a9476870a912a31a"], [1042268,"Angèle","0f94e17cc0c77cc18c2751fd0e269a32"], [47,"Indochine","979737d7f35c3321476ca368d344a7e7"],
+    [1120,"Jean-Jacques Goldman","b0203e76d3416e351fee48ce463f13f2"], [198,"Céline Dion","e3ae78e5c49ed42342513d5a248b9c4c"], [1060,"Johnny Hallyday","a8cbf6cc9d2808237b23b1159b56afba"],
+    [5835993,"Vianney","87bb500c5a5004e68c3b6b3cae5765a7"], [4453455,"Louane","865ee56718de5f1040afe57bcdb93f96"], [4889156,"Clara Luciani","496bf6ea74ccb0c597e3e6e8fc58aa7b"],
+    [358,"Mylène Farmer","779070399aa63c4db390d028d1f5eca0"], [5947658,"Kendji Girac","8937abf847aeabbaa7b8ec908c1509d4"], [670,"Francis Cabrel","86f9cb01fec4d49be7df74c2cd7ee9cb"],
+    [112645512,"Zaho de Sagazan","4ff13683d700d18a25aa087b1b815c6b"], [13011,"Soprano","45f842b249d802e78c8c9051532cf240"], [4803754,"Dadju","cc3b1efce691fc86644748dba8affa21"],
+    [12526056,"Tayc","017316ab248a00003e34b8eae9ed551c"], [29,"Calogero","74621221bb26745a6fe8ceefbbface05"], [11907,"Christophe Maé","f371ce72486a624fd17f7860fb3d7c6f"],
+    [1029,"Téléphone","515ab34a37147cc6ba275294b58bb3c8"], [5811815,"Pierre Garnier","7a44f4bac6d841d53cac4b12d2b93635"], [11971,"Vitaa","a3af3c3c1829f7b193a22c9eda5075d5"],
+    [1765,"Amel Bent","f96a4a7a3e320363bcfa665badf5b12b"], [8909272,"Aya Nakamura","c8bca3e6aed3da8de8cbe0edd91bc156"], [4429712,"GIMS","ba02785ee0a58180ca0e8dd37190d107"]
+  ]],
+  ["Rock",[
+    [412,"Queen","71eeb9e2eeb375df35a3c0654a5a01ab"], [115,"AC/DC","7dbc950be70f997ba0cd2b39de7f2aa7"], [415,"Nirvana","3ec5542ff520ee74e2befdaba32ef2ef"],
+    [92,"Linkin Park","4886905210739af3438990897bad3a98"], [892,"Coldplay","3087954bca22f306324912e5ac8375c3"], [416239,"Imagine Dragons","5e348166111d8972a138d69cb2ecb7a1"],
+    [182,"Red Hot Chili Peppers","238f5524a401dfdd5cac685f0f7989bd"], [1182,"Arctic Monkeys","6c03e4c7c36800897fd468633286db24"], [119,"Metallica","056578a9c2007f69ce198c81875eca41"],
+    [663,"Guns N' Roses","c62989722e38d7a2ab18afde3c19bc5c"], [11,"The Rolling Stones","cac467bef484959b4ad503c4cb7ef83d"], [1,"The Beatles","16925ed8f96eb621ecd56c2c8ba3da6e"],
+    [52,"Green Day","690381cc69a21802b5d95b0460afb6a3"], [705,"Muse","cd7c5861be0009d3b75d4d3c069317a7"], [163,"U2","2a13256599a2420233433ee13f77d4be"],
+    [860,"Pink Floyd","0aaad29662a33e33350f999d6b26e517"], [13612387,"Måneskin","b5ee25137476918b7660f80529981436"], [927,"Oasis","4bf3bc8291361eb562d188c2b92b7b86"],
+    [566,"Foo Fighters","c2a443972cacf77896f91a66b30bfd9e"], [1981,"The Police","5b4796f1d81da41fa45db0eda8d51b04"]
+  ]],
+  ["Électro",[
+    [27,"Daft Punk","638e69b9caaf9f9f3f8826febea7b543"], [542,"David Guetta","2d527fa03e106ed82a28f161694278d3"], [12178,"Calvin Harris","a53031d02dc2f8a8eb15d117c015d5eb"],
+    [293585,"Avicii","82e214b0cb39316f4a12a082fded54f6"], [482758,"DJ Snake","f4b1cf6875953f8747a73006928ae172"], [5992092,"Kungs","06ffaa749f954fac0e35ca1917efa542"],
+    [3968561,"Martin Garrix","4cab1c0cbe0edc1b3d2234873abc485e"], [434,"Tiësto","b6ff15612b6ef51e5a552e4bd6abefd6"], [282118,"Major Lazer","2a610a5ebed40d1187b5599066052cb3"],
+    [6404,"Justice","3dca9fb58e93ea3901c2e8e50cf130a7"], [4104927,"The Chainsmokers","461231bf0a032d7b8b315e05d1b4bbd7"], [7890702,"Marshmello","31daf06aa7034f829e2e1e7f855f2e60"],
+    [4768753,"Kygo","c3e15399350755674d0462ddf51e0008"], [407188,"Swedish House Mafia","bae3a6abb59c25a18a2a84d1700527bf"], [525643,"Skrillex","0075f053766d7d0e12e4a7be22b85e6a"],
+    [76053262,"Fred again..","3f0a4f39334266aa963038d95bbb267f"], [6032634,"Ofenbach","da027ee89f7f50b088ac28796269581c"], [7912872,"Petit Biscuit","162a8128355bf1f87e7ce47a08bf72af"],
+    [157,"Bob Sinclar","ea0b8cd4c1ba63cc562857b9710a0a30"], [2046,"Martin Solveig","c4a08c692723fa041ebbd4bc08c2e7bd"]
+  ]]
 ];
+// « Tout » regroupe tous les artistes, sans doublon, par ordre alphabétique
+const ARTISTES = [...new Map(STYLES.flatMap(s=>s[1]).map(a=>[a[0],a])).values()].sort((a,b)=>a[1].localeCompare(b[1],"fr",{ignorePunctuation:true}));
+STYLES.push(["Tout",ARTISTES]);
 
 const EXTRAIT = 5;           // secondes par son dans « L'hymne de l'année »
 const NB_SONS = 10;          // sons tirés au hasard à chaque partie
@@ -264,7 +366,7 @@ const memoire = {
   lire(id){ try{return +localStorage.getItem("record-"+id)||0}catch{return 0} },
   ecrire(id,v){ try{localStorage.setItem("record-"+id,v)}catch{} }
 };
-function montrer(id){ for(const s of ["menu","annees","ecoute","vote","sacre","accueil","defi","attente","jeu","fin"]) $(s).hidden = s!==id; scrollTo(0,0); }
+function montrer(id){ for(const s of ["menu","styles","annees","ecoute","vote","sacre","accueil","defi","attente","jeu","fin"]) $(s).hidden = s!==id; scrollTo(0,0); }
 
 // Deezer n'autorise pas fetch() depuis une page, mais accepte le JSONP.
 let compteur = 0;
@@ -493,22 +595,55 @@ function ouvrir(){
   arreter();
   $("defiTitre").textContent=`On te défie sur ${d.artiste[1]}`;
   $("defiScore").textContent=`${nb(d.score)} pts`;
+  style=STYLES.find(s=>s[1].some(a=>a[0]===d.artiste[0]));
   $("relever").onclick=()=>lancer(d.artiste,d);
   montrer("defi");
 }
 
+let style = STYLES[0];   // style affiché sur la page des artistes
+const oublierDefi = () => { if(location.hash) history.replaceState(null,"",location.pathname+location.search); };
+const simplifier = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\$/g,"s").replace(/[^a-z0-9]/g,"");
+
+function photo([id,,code]){
+  const secours=`https://api.deezer.com/artist/${id}/image?size=big`, i=el("img");
+  i.alt=""; i.loading="lazy";
+  i.onerror=()=>{ i.onerror=null; i.src=secours; };   // la photo a changé sur Deezer
+  i.src=code?`https://cdn-images.dzcdn.net/images/artist/${code}/264x264-000000-80-0-0.jpg`:secours;
+  return i;
+}
+
+function pageStyles(){
+  arreter(); oublierDefi();
+  $("listeStyles").replaceChildren(...STYLES.map(s=>{
+    const b=el("button","style"), photos=el("span","photos"), bas=el("span","bas");
+    // « Tout » montre un artiste de 4 styles différents
+    photos.append(...(s[0]==="Tout"?[1,2,3,7].map(n=>STYLES[n][1][0]):s[1].slice(0,4)).map(photo));
+    bas.append(el("strong","",s[0]),el("small","",`${s[1].length} artistes`));
+    b.append(photos,bas); b.onclick=()=>{ style=s; accueil(); }; return b;
+  }));
+  montrer("styles");
+}
+
 function accueil(){
   arreter();
-  if(location.hash) history.replaceState(null,"",location.pathname+location.search);
-  $("artistes").replaceChildren(...ARTISTES.map(a=>{
-    const [id,nom]=a, r=memoire.lire(id), b=el("button","artiste");
-    const i=pochette(`https://api.deezer.com/artist/${id}/image?size=big`); i.loading="lazy";
-    b.append(i,el("span","nom",nom),el("span","record",r?`Record ${nb(r)} pts`:"Pas encore joué"));
+  oublierDefi();
+  const [nom,artistes]=style;
+  $("nomStyle").textContent=nom==="Tout"?"Tous les artistes":nom;
+  $("recherche").hidden=artistes.length<=40; $("recherche").value=""; $("aucun").hidden=true;
+  $("artistes").replaceChildren(...artistes.map(a=>{
+    const r=memoire.lire(a[0]), b=el("button","artiste");
+    b.append(photo(a),el("span","nom",a[1]),el("span","record",r?`Record ${nb(r)} pts`:"Pas encore joué"));
     b.onclick=()=>lancer(a); return b;
   }));
   montrer("accueil");
 }
-$("quitter").onclick=$("changer").onclick=$("refuser").onclick=accueil;
+$("quitter").onclick=$("changer").onclick=accueil;
+$("refuser").onclick=$("versStyles").onclick=pageStyles;
+$("recherche").oninput=()=>{
+  const q=simplifier($("recherche").value); let vus=0;
+  [...$("artistes").children].forEach((b,i)=>{ b.hidden=!simplifier(style[1][i][1]).includes(q); if(!b.hidden) vus++; });
+  $("aucun").hidden=vus>0;
+};
 addEventListener("keydown",e=>{ if(partie?.ouverte && !e.repeat && "1234".includes(e.key)) partie.boutons[e.key-1]?.click(); });
 addEventListener("hashchange",()=>{ if(location.hash) ouvrir(); });
 
@@ -667,7 +802,7 @@ function sacrer(h){
   montrer("sacre");
   if(!egalite) extrait(h,ordre[0],()=>{},()=>{});
 }
-$("versQuiz").onclick=accueil;
+$("versQuiz").onclick=pageStyles;
 $("versHymne").onclick=$("autreAnnee").onclick=pageAnnees;
 $("moins").onclick=()=>changerJoueurs(-1); $("plus").onclick=()=>changerJoueurs(1);
 document.querySelectorAll(".versMenu").forEach(b=>b.onclick=menu);
