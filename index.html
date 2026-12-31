@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Choisis un rappeur, écoute l'extrait et trouve le titre en moins de 10 secondes.">
+<meta name="description" content="Un blind test rap FR contre la montre, et un vote entre potes pour élire l'hymne de l'année.">
 <meta name="theme-color" content="#2430c9">
-<meta property="og:title" content="Dix secondes, le blind test rap FR">
-<meta property="og:description" content="Choisis un rappeur, écoute l'extrait et trouve le titre en moins de 10 secondes.">
+<meta property="og:title" content="Dix secondes, les jeux de musique entre potes">
+<meta property="og:description" content="Un blind test rap FR contre la montre, et un vote entre potes pour élire l'hymne de l'année.">
 <meta property="og:image" content="https://nsantos-cloux.github.io/blind-test-rap/icone-512.png">
 <meta name="apple-mobile-web-app-title" content="Dix secondes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
-<title>Dix secondes, le blind test rap FR</title>
+<title>Dix secondes, les jeux de musique entre potes</title>
 <style>
 :root{
   --bleu:#2430c9; --nuit:#141b78; --blanc:#fff; --encre:#10143f;
@@ -26,9 +26,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
 h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
 
-#accueil{max-width:1080px;margin:auto;padding:40px 20px 60px}
-#accueil h1{font-size:clamp(2.4rem,8vw,5rem)}
-#accueil>p{margin:14px 0 32px;max-width:52ch;color:var(--doux);font-size:1.1rem}
+#menu,#accueil,#annees{max-width:1080px;margin:auto;padding:40px 20px 60px}
+#menu h1,#accueil h1,#annees h1{font-size:clamp(2.4rem,8vw,5rem)}
+#accueil>p,#annees>p{margin:14px 0 32px;max-width:52ch;color:var(--doux);font-size:1.1rem}
 #artistes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .artiste{background:var(--nuit);border-radius:14px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
 .artiste:hover{transform:translateY(-4px)}
@@ -77,8 +77,48 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 #recap b{font-variant-numeric:tabular-nums}
 #recap .zero{color:var(--doux);font-weight:500}
 
-#installer{margin:-12px 0 32px}
-#aideIphone{margin:-12px 0 32px;color:var(--doux)}
+#installer{margin-top:24px}
+#aideIphone{margin-top:24px;color:var(--doux)}
+#jeux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:32px}
+.carte{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:26px;border-radius:20px;background:var(--jaune);color:var(--encre);transition:transform .15s}
+.carte:hover{transform:translateY(-4px)}
+.carte.claire{background:var(--blanc)}
+.carte .grand{font:900 clamp(4.5rem,18vw,7.5rem)/1 var(--titre);letter-spacing:-.05em;margin-bottom:22px}
+.carte strong{font:900 1.6rem/1.1 var(--titre);letter-spacing:-.02em}
+.carte .texte{margin-top:8px;font-size:1.05rem}
+#joueurs{display:flex;align-items:center;gap:14px;margin-bottom:28px;font-weight:700;font-size:1.1rem}
+#joueurs button{width:48px;height:48px;border-radius:12px;background:var(--nuit);font-size:1.5rem;font-weight:800}
+#joueurs button:disabled{opacity:.4;cursor:default}
+#joueurs output{font:900 2rem var(--titre);min-width:1.6em;text-align:center}
+#listeAnnees{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+#listeAnnees button{background:var(--blanc);color:var(--encre);border-radius:14px;padding:24px 0;font:900 1.9rem var(--titre)}
+#listeAnnees button:hover{background:var(--jaune)}
+.source{margin-top:28px;color:var(--doux);font-size:.875rem}
+#ecoute img,#sacre>img{display:block;width:min(100%,340px);aspect-ratio:1;border-radius:18px;background:var(--nuit);margin:0 auto 18px}
+#ecoute .infos{text-align:center;min-height:112px}
+#ecoute h2{font-size:clamp(1.6rem,7vw,2.3rem);overflow-wrap:anywhere}
+.artisteSon{color:var(--doux);margin-top:6px}
+#jauge{height:10px;border-radius:5px;background:var(--nuit);overflow:hidden;margin:16px 0 20px}
+#jauge i{display:block;height:100%;width:100%;background:var(--jaune);transform-origin:left;transform:scaleX(0)}
+#ecoute .boutons{justify-content:center}
+#vote h2{font-size:clamp(1.8rem,8vw,2.6rem);margin:14px 0 6px}
+#vote>p{color:var(--doux);margin-bottom:18px}
+#bulletins{display:grid;gap:10px;margin-bottom:90px}
+.ligne{display:flex;gap:8px}
+.ligne .option small{display:block;font-weight:500;opacity:.75}
+.ligne .option[aria-pressed=true]{background:var(--jaune)}
+.reecouter{flex:none;width:58px;border-radius:14px;background:var(--nuit);font-size:.8rem;font-weight:700}
+.reecouter.joue{background:var(--jaune);color:var(--encre)}
+#valider{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(520px,calc(100% - 40px));box-shadow:0 6px 24px #0007}
+#valider:disabled{background:#8d8a62;cursor:default}
+#sacre{text-align:center}
+#sacre h2{font-size:clamp(2rem,10vw,3.4rem);margin:10px 0 18px}
+#sacre .boutons{justify-content:center;margin-top:22px}
+#classement{list-style:none;padding:0;text-align:left}
+#classement li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #4a55e0}
+#classement img{width:44px;height:44px;border-radius:6px}
+#classement span{flex:1;min-width:0;overflow-wrap:anywhere}
+#classement small{display:block;color:var(--doux)}
 #defi h2{font-size:clamp(2.2rem,10vw,3.6rem);margin:24px 0 14px}
 #defi p{color:var(--doux);font-size:1.1rem;margin-bottom:24px}
 #defi strong{color:var(--jaune)}
@@ -92,11 +132,53 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
 </head>
 <body>
 <main>
-  <section id="accueil">
-    <h1>Dix secondes pour trouver le titre</h1>
-    <p>Choisis un artiste. Tu entends un extrait, tu as 4 réponses. Plus tu réponds vite, plus tu marques de points.</p>
+  <section id="menu">
+    <h1>À quoi on joue ?</h1>
+    <div id="jeux">
+      <button class="carte" id="versQuiz"><span class="grand">10 s</span><strong>Blind test rap FR</strong><span class="texte">Choisis un artiste et trouve le titre avant la fin du chrono.</span></button>
+      <button class="carte claire" id="versHymne"><span class="grand">N° 1</span><strong>L'hymne de l'année</strong><span class="texte">Écoutez les 10 tubes d'une année, puis votez entre potes.</span></button>
+    </div>
     <button class="action" id="installer" hidden>Installer l'app</button>
     <p id="aideIphone" hidden>Pour l'installer sur iPhone : touche Partager, puis « Sur l'écran d'accueil ».</p>
+  </section>
+
+  <section id="annees" hidden>
+    <button class="lien versMenu">Retour aux jeux</button>
+    <h1>Quel est l'hymne de l'année ?</h1>
+    <p>Vous écoutez 5 secondes de chacun des 10 plus gros sons en France, puis chacun vote en secret en se passant le téléphone.</p>
+    <div id="joueurs"><span>Joueurs</span><button id="moins" aria-label="Un joueur de moins">−</button><output id="nbJoueurs"></output><button id="plus" aria-label="Un joueur de plus">+</button></div>
+    <div id="listeAnnees"></div>
+    <p class="source">Classements annuels du SNEP de 2016 à 2025. Pour 2026, top Spotify France.</p>
+  </section>
+
+  <section id="ecoute" class="colonne" hidden>
+    <div class="barre"><button class="lien quitterHymne">Quitter</button><b id="ecouteAnnee"></b><span id="ecouteNumero"></span></div>
+    <div id="jauge"><i></i></div>
+    <img id="ecouteImage" alt="">
+    <div class="infos"><h2 id="ecouteTitre"></h2><p class="artisteSon" id="ecouteArtiste"></p></div>
+    <div class="boutons"><button class="action" id="pause">Pause</button><button class="action second" id="passer">Son suivant</button></div>
+  </section>
+
+  <section id="vote" class="colonne" hidden>
+    <div class="barre"><button class="lien quitterHymne">Quitter</button><b id="voteAnnee"></b></div>
+    <h2 id="voteTitre"></h2>
+    <p id="voteAide"></p>
+    <div id="bulletins"></div>
+    <button class="action" id="valider" disabled>Valider mon vote</button>
+  </section>
+
+  <section id="sacre" class="colonne" hidden>
+    <h2 id="sacreTitre"></h2>
+    <img id="sacreImage" alt="">
+    <p id="sacreNom"></p>
+    <div class="boutons"><button class="action" id="departager" hidden>Départager</button><button class="action" id="autreAnnee">Autre année</button><button class="action second versMenu">Retour aux jeux</button></div>
+    <ol id="classement"></ol>
+  </section>
+
+  <section id="accueil" hidden>
+    <button class="lien versMenu">Retour aux jeux</button>
+    <h1>Dix secondes pour trouver le titre</h1>
+    <p>Choisis un artiste. Tu entends un extrait, tu as 4 réponses. Plus tu réponds vite, plus tu marques de points.</p>
     <div id="artistes"></div>
   </section>
 
@@ -108,7 +190,7 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
 
   <section id="attente" hidden>
     <h2 id="attenteTexte"></h2>
-    <button class="action" id="attenteRetour" hidden>Retour aux artistes</button>
+    <button class="action" id="attenteRetour" hidden>Retour</button>
   </section>
 
   <section id="jeu" class="colonne" hidden>
@@ -154,6 +236,22 @@ const ARTISTES = [
   [4448630,"Maes"],[14621667,"Koba LaD"],[2957,"Zed"],[132179322,"Jolagreen23"]
 ];
 
+const EXTRAIT = 5;           // secondes par son dans « L'hymne de l'année »
+// Les 10 plus gros titres de chaque année en France, dans l'ordre : [identifiant Deezer, titre, artiste]
+const TUBES = {
+  2016:[[118986142,"Cheap Thrills","Sia feat. Sean Paul"],[124603270,"One Dance","Drake feat. Wizkid & Kyla"],[135373112,"This Girl","Kungs vs Cookin' on 3 Burners"],[140295501,"Faded","Alan Walker"],[99976952,"Stressed Out","Twenty One Pilots"],[114811546,"Hymn For The Weekend","Coldplay"],[124550860,"I Took A Pill In Ibiza","Mike Posner"],[118190298,"Work","Rihanna feat. Drake"],[124237488,"Can't Stop the Feeling!","Justin Timberlake"],[1278600282,"Don't Be So Shy","Imany"]],
+  2017:[[139470659,"Shape Of You","Ed Sheeran"],[623698142,"Despacito","Luis Fonsi feat. Daddy Yankee"],[408868832,"Réseaux","Niska"],[354918041,"Macarena","Damso"],[135203382,"Chocolat","Lartiste feat. Awa Imani"],[416053412,"Mwaka Moon","Kalash feat. Damso"],[140869461,"Human","Rag'n'Bone Man"],[142337683,"Mask Off","Future"],[124262674,"Sunset Lover","Petit Biscuit"],[382428781,"Unforgettable","French Montana feat. Swae Lee"]],
+  2018:[[450365092,"Mafiosa","Lartiste feat. Caroliina"],[469896122,"La même","GIMS & Vianney"],[4336138922,"Désaccordé","Vald"],[576851222,"Djadja","Aya Nakamura"],[429975012,"Bob Marley","Dadju"],[533609232,"God's Plan","Drake"],[529239981,"Ramenez la coupe à la maison","Vegedream"],[482990352,"One Kiss","Calvin Harris & Dua Lipa"],[447098092,"Havana","Camila Cabello feat. Young Thug"],[791449262,"X","Nicky Jam & J Balvin"]],
+  2019:[[699056262,"Old Town Road","Lil Nas X"],[653159322,"Au DD","PNL"],[546875572,"Balance ton quoi","Angèle"],[658757872,"Médicament","Niska feat. Booba"],[652380252,"Maman ne le sait pas","Ninho feat. Niska"],[576851252,"Pookie","Aya Nakamura"],[739870792,"Dance Monkey","Tones and I"],[652380172,"La vie qu'on mène","Ninho"],[583177742,"Trop beau","Lomepal"],[652380182,"Goutte d'eau","Ninho"]],
+  2020:[[1049999812,"Bande organisée","Jul, SCH, Naps, Kofs, Elams, Solda, Houari & Soso Maness"],[908604612,"Blinding Lights","The Weeknd"],[3713170282,"Angela","Hatik"],[739870792,"Dance Monkey","Tones and I"],[898651802,"Lettre à une femme","Ninho"],[811117432,"Ne reviens pas","Gradur feat. Heuss l'Enfoiré"],[943928002,"Djomb","Bosh"],[770293952,"Roses","SAINt JHN"],[853219452,"Blanche","Maes feat. Booba"],[834605542,"Distant","Maes feat. Ninho"]],
+  2021:[[1253711502,"La kiffance","Naps"],[1374440512,"Petrouchka","Soso Maness feat. PLK"],[1400849492,"TDB","OBOY"],[1049999812,"Bande organisée","Jul, SCH, Naps, Kofs, Elams, Solda, Houari & Soso Maness"],[1283264142,"Montero (Call Me By Your Name)","Lil Nas X"],[908604632,"Save Your Tears","The Weeknd"],[1252158952,"Le temps","Tayc"],[1120361182,"Fever","Dua Lipa"],[1285255082,"La seleçao","Alonzo"],[1263170812,"Mona Lisa","Booba"]],
+  2022:[[1738308487,"Tout va bien","Alonzo feat. Ninho & Naps"],[1873297197,"Calm Down","Rema"],[1572268722,"Jefe","Ninho"],[1662709912,"Suavemente","Soolking"],[1798370057,"DIE","Gazo"],[4305090982,"Filtré","Timal feat. Gazo"],[1570993672,"Clic clic pan pan","Yanns"],[1703487577,"As It Was","Harry Styles"],[1797023467,"Fade Up","Zeg P feat. Hamza & SCH"],[1572268732,"VVS","Ninho"]],
+  2023:[[2105158337,"Flowers","Miley Cyrus"],[2081099277,"Bolide allemand","SDM"],[1759430967,"Meuda","Tiakola"],[2097303087,"Jolie","Gaulois feat. Ninho"],[1873297197,"Calm Down","Rema"],[2527530731,"Petit génie","Jungeli"],[2298100035,"Saiyan","Heuss l'Enfoiré & Gazo"],[2352206125,"Casanova","Soolking"],[1881003417,"Rush","Ayra Starr"],[2081099267,"Mr. Ocho","SDM"]],
+  2024:[[2781673612,"Spider","GIMS & Dystinct"],[2527530731,"Petit génie","Jungeli"],[2767945501,"Imagine","Carbonne"],[2610711672,"Beautiful Things","Benson Boone"],[2892756462,"Sois pas timide","GIMS"],[2642921822,"Ceux qu'on était","Pierre Garnier"],[2654111972,"Dolce Camara","Booba"],[2638201552,"Gata Only","FloyyMenor & Cris MJ"],[2643618032,"The Sound of Silence (CYRIL Remix)","Disturbed"],[2570360062,"I love you","Dadju & Tayc"]],
+  2025:[[3045169941,"Ciel","GIMS"],[3242688291,"Ninao","GIMS"],[3484365861,"Parisienne","GIMS"],[2424911405,"Feel Good","Charlotte Cardin"],[3278913111,"Soleil bleu","Bleu Soleil & Luiza"],[2892756462,"Sois pas timide","GIMS"],[3250035161,"Mood","Keblack"],[3050380851,"APT.","ROSÉ & Bruno Mars"],[3015707071,"Cartier Santos","SDM"],[3330178491,"KYKY2BONDY","Hamza"]],
+  2026:[[3558373981,"melodrama","Disiz & Theodora"],[3579710801,"LOVE YOU","Nono La Grinta"],[3862146511,"Pocahontas","PLK"],[3602108062,"MON BÉBÉ","RnBoi"],[4293661332,"Pilé","Mauvais Djo"],[3809346722,"B.M.S (by my side)","Rambo Goyard"],[3995047821,"Sexy Nana","Aya Nakamura & La Rvfleuze"],[3940103361,"Pineapple","Leto"],[4242078572,"Maladie","Mauvais Djo"],[3921078891,"RENÉ CAOVILLA","Gambi"]]
+};
+
 // ---------- Outils ----------
 const $ = id => document.getElementById(id);
 const nb = n => n.toLocaleString("fr-FR");
@@ -164,7 +262,7 @@ const memoire = {
   lire(id){ try{return +localStorage.getItem("record-"+id)||0}catch{return 0} },
   ecrire(id,v){ try{localStorage.setItem("record-"+id,v)}catch{} }
 };
-function montrer(id){ for(const s of ["accueil","defi","attente","jeu","fin"]) $(s).hidden = s!==id; scrollTo(0,0); }
+function montrer(id){ for(const s of ["menu","annees","ecoute","vote","sacre","accueil","defi","attente","jeu","fin"]) $(s).hidden = s!==id; scrollTo(0,0); }
 
 // Deezer n'autorise pas fetch() depuis une page, mais accepte le JSONP.
 let compteur = 0;
@@ -236,14 +334,21 @@ async function partager(p){
 
 // ---------- Partie ----------
 const audio = new Audio();
+let hymne = null;    // partie en cours de « L'hymne de l'année »
 let partie = null;   // l'objet change à chaque partie : les anciens minuteurs s'arrêtent seuls
+
+function debloquerSon(){
+  audio.onplaying=audio.onerror=null;
+  audio.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  audio.play().catch(()=>{});
+}
 
 async function lancer(artiste,defi=null){
   const [id,nom]=artiste;
   // Lecture d'un silence pendant le clic, pour que le navigateur autorise le son ensuite
-  audio.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-  audio.play().catch(()=>{});
+  debloquerSon();
   const p = partie = {artiste, defi, score:0, index:-1, resultats:[], ouverte:false};
+  hymne=null; $("attenteRetour").onclick=accueil;
   $("attenteTexte").textContent=`On prépare les sons de ${nom}…`; $("attenteRetour").hidden=true;
   montrer("attente");
   try{
@@ -358,7 +463,7 @@ function repondre(p,choix){
   setTimeout(()=>suivante(p),PAUSE);
 }
 
-function arreter(){ partie=null; audio.pause(); audio.onplaying=audio.onerror=null; }
+function arreter(){ partie=null; hymne=null; audio.pause(); audio.onplaying=audio.onerror=null; }
 
 function terminer(p){
   arreter();
@@ -382,7 +487,7 @@ function terminer(p){
 
 function ouvrir(){
   const d=lireDefi();
-  if(!d) return accueil();
+  if(!d) return menu();
   arreter();
   $("defiTitre").textContent=`On te défie sur ${d.artiste[1]}`;
   $("defiScore").textContent=`${nb(d.score)} pts`;
@@ -401,9 +506,134 @@ function accueil(){
   }));
   montrer("accueil");
 }
-$("quitter").onclick=$("changer").onclick=$("attenteRetour").onclick=$("refuser").onclick=accueil;
+$("quitter").onclick=$("changer").onclick=$("refuser").onclick=accueil;
 addEventListener("keydown",e=>{ if(partie?.ouverte && !e.repeat && "1234".includes(e.key)) partie.boutons[e.key-1]?.click(); });
 addEventListener("hashchange",()=>{ if(location.hash) ouvrir(); });
+
+// ---------- L'hymne de l'année ----------
+let nbJoueurs = 2;
+function menu(){ arreter(); montrer("menu"); }
+
+function pageAnnees(){
+  arreter();
+  $("nbJoueurs").textContent=nbJoueurs; $("moins").disabled=nbJoueurs<=1; $("plus").disabled=nbJoueurs>=20;
+  $("listeAnnees").replaceChildren(...Object.keys(TUBES).reverse().map(a=>{ const b=el("button","",a); b.onclick=()=>lancerHymne(a); return b; }));
+  montrer("annees");
+}
+const changerJoueurs = n => { nbJoueurs+=n; $("nbJoueurs").textContent=nbJoueurs; $("moins").disabled=nbJoueurs<=1; $("plus").disabled=nbJoueurs>=20; };
+
+async function lancerHymne(annee){
+  debloquerSon();
+  partie=null;
+  const h=hymne={annee, joueurs:nbJoueurs, lecture:0};
+  $("attenteTexte").textContent=`On prépare les tubes de ${annee}…`;
+  $("attenteRetour").hidden=true; $("attenteRetour").onclick=pageAnnees;
+  montrer("attente");
+  const sons=await Promise.all(TUBES[annee].map(async([id,nom,artiste],i)=>{
+    try{ const t=await deezer(`track/${id}`); return t.preview?{id,nom,artiste,rang:i+1,son:t.preview,image:t.album.cover_big}:null; }catch{ return null; }
+  }));
+  if(hymne!==h) return;
+  h.sons=melange(sons.filter(Boolean));   // ordre mélangé, pour ne pas influencer le vote
+  if(h.sons.length<2){
+    $("attenteTexte").textContent="Impossible de charger les sons. Vérifie ta connexion ou ton bloqueur de pub, puis réessaie.";
+    $("attenteRetour").hidden=false; return;
+  }
+  h.sons.forEach(s=>{ new Image().src=s.image; });
+  $("ecouteAnnee").textContent=$("voteAnnee").textContent=annee;
+  montrer("ecoute"); presenter(h,0);
+}
+
+// Joue EXTRAIT secondes d'un son. avance(0 à 1) suit la lecture, fin() est appelée une seule fois.
+function extrait(h,son,avance,fin,bloque=()=>{}){
+  const n=++h.lecture, actif=()=>hymne===h&&h.lecture===n;
+  const debut=performance.now();
+  audio.onplaying=null;
+  audio.onerror=async()=>{
+    if(!actif()) return;
+    if(!son.renouvele){   // les liens audio expirent au bout d'un moment : on en redemande un
+      son.renouvele=true;
+      try{ const t=await deezer(`track/${son.id}`); if(actif()&&t.preview){ son.son=t.preview; return extrait(h,son,avance,fin,bloque); } }catch{}
+    }
+    if(actif()){ h.lecture++; fin(); }
+  };
+  audio.src=son.son;
+  audio.play().catch(e=>{ if(actif()&&e.name==="NotAllowedError") bloque(); });
+  (function suivre(){
+    if(!actif()) return;
+    const t=audio.currentTime;
+    avance(Math.min(1,t/EXTRAIT));
+    if(t>=EXTRAIT || audio.ended || (t===0&&!audio.paused&&performance.now()-debut>9000)){ h.lecture++; audio.pause(); fin(); return; }
+    setTimeout(suivre,50);
+  })();
+}
+
+function presenter(h,i){
+  if(hymne!==h) return;
+  if(i>=h.sons.length){ audio.pause(); h.lecture++; h.votes=new Map(); h.candidats=h.sons; return voter(h,1); }
+  const s=h.sons[i], barre=$("jauge").firstElementChild;
+  $("ecouteNumero").textContent=`${i+1} sur ${h.sons.length}`;
+  $("ecouteImage").src=s.image; $("ecouteTitre").textContent=s.nom; $("ecouteArtiste").textContent=s.artiste;
+  $("pause").textContent="Pause";
+  $("passer").textContent=i===h.sons.length-1?"Passer au vote":"Son suivant";
+  $("passer").onclick=()=>presenter(h,i+1);
+  $("pause").onclick=()=>{
+    if(audio.paused){ audio.play().catch(()=>{}); $("pause").textContent="Pause"; }
+    else{ audio.pause(); $("pause").textContent="Reprendre"; }
+  };
+  extrait(h,s,p=>{ barre.style.transform=`scaleX(${p})`; },()=>presenter(h,i+1),()=>{ $("pause").textContent="Lancer le son"; });
+}
+
+function voter(h,joueur){
+  if(hymne!==h) return;
+  let choix=null;
+  $("voteTitre").textContent=h.joueurs>1?`Joueur ${joueur}, à toi de voter`:"Choisis ton hymne";
+  $("voteAide").textContent=h.joueurs>1?"Personne ne regarde. Passe le téléphone quand tu as validé.":"Touche le son qui représente le mieux l'année.";
+  $("valider").disabled=true;
+  $("bulletins").replaceChildren(...h.candidats.map(s=>{
+    const ligne=el("div","ligne"), b=el("button","option"), e=el("button","reecouter","Écouter"), texte=el("span","",s.nom);
+    texte.append(el("small","",s.artiste)); b.append(pochette(s.image),texte); b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{ choix=s; for(const x of $("bulletins").querySelectorAll(".option")) x.setAttribute("aria-pressed",String(x===b)); $("valider").disabled=false; };
+    e.setAttribute("aria-label",`Écouter ${s.nom}`);
+    e.onclick=()=>{
+      const jouait=e.classList.contains("joue");
+      for(const x of $("bulletins").querySelectorAll(".joue")){ x.classList.remove("joue"); x.textContent="Écouter"; }
+      if(jouait){ h.lecture++; audio.pause(); return; }
+      e.classList.add("joue"); e.textContent="Stop";
+      extrait(h,s,()=>{},()=>{ e.classList.remove("joue"); e.textContent="Écouter"; });
+    };
+    ligne.append(b,e); return ligne;
+  }));
+  $("valider").onclick=()=>{
+    if(!choix) return;
+    h.lecture++; audio.pause();
+    h.votes.set(choix,(h.votes.get(choix)||0)+1);
+    joueur<h.joueurs?voter(h,joueur+1):sacrer(h);
+  };
+  montrer("vote");
+}
+
+function sacrer(h){
+  const voix=s=>h.votes.get(s)||0, pluriel=n=>`${n} vote${n>1?"s":""}`;
+  const ordre=[...h.candidats].sort((a,b)=>voix(b)-voix(a)||a.rang-b.rang), haut=voix(ordre[0]);
+  const gagnants=ordre.filter(s=>voix(s)===haut), egalite=gagnants.length>1;
+  $("sacreTitre").textContent=egalite?`Égalité pour ${h.annee}`:`L'hymne de ${h.annee}`;
+  $("sacreImage").hidden=egalite; $("sacreImage").src=ordre[0].image;
+  $("sacreNom").replaceChildren(...(egalite?[`${gagnants.length} sons ont ${pluriel(haut)} chacun.`]:[el("strong","",ordre[0].nom),` de ${ordre[0].artiste}`]));
+  $("departager").hidden=!egalite;
+  $("departager").onclick=()=>{ h.candidats=gagnants; h.votes=new Map(); voter(h,1); };
+  $("autreAnnee").className=egalite?"action second":"action";
+  $("classement").replaceChildren(...ordre.map(s=>{
+    const li=el("li"), t=el("span","",s.nom); t.append(el("small","",`${s.artiste}, n° ${s.rang} en France cette année-là`));
+    li.append(pochette(s.image),t,el("b","",pluriel(voix(s)))); return li;
+  }));
+  montrer("sacre");
+  if(!egalite) extrait(h,ordre[0],()=>{},()=>{});
+}
+$("versQuiz").onclick=accueil;
+$("versHymne").onclick=$("autreAnnee").onclick=pageAnnees;
+$("moins").onclick=()=>changerJoueurs(-1); $("plus").onclick=()=>changerJoueurs(1);
+document.querySelectorAll(".versMenu").forEach(b=>b.onclick=menu);
+document.querySelectorAll(".quitterHymne").forEach(b=>b.onclick=pageAnnees);
 
 // ---------- Installation sur téléphone ----------
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
