@@ -30,7 +30,10 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 #menu h1,#styles h1,#accueil h1,#annees h1{font-size:clamp(2.4rem,8vw,5rem)}
 #accueil>p,#annees>p{margin:14px 0 32px;max-width:52ch;color:var(--doux);font-size:1.1rem}
 #artistes,#ailleurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.artiste{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--nuit);border-radius:14px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
+.case{position:relative}
+.coeur{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;border-radius:50%;background:#10143fcc;color:var(--blanc);font:1.5rem/1 "Segoe UI Symbol",system-ui,sans-serif}
+.coeur[aria-pressed=true]{background:var(--blanc);color:var(--rouge)}
+.artiste{width:100%;height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--nuit);border-radius:14px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
 .artiste:hover{transform:translateY(-4px)}
 .artiste:hover .nom{color:var(--jaune)}
 .artiste img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--nuit)}
@@ -97,6 +100,7 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 #joueurs output{font:900 2rem var(--titre);min-width:1.6em;text-align:center}
 #listeStyles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:32px}
 .style{position:relative;display:block;padding:0;border-radius:16px;overflow:hidden;background:var(--nuit);text-align:left;transition:transform .15s}
+.style .photos.sans{display:grid;place-items:center;grid-template-columns:1fr;aspect-ratio:4/1;background:var(--rouge);font:2.6rem/1 "Segoe UI Symbol",system-ui,sans-serif}
 .style:hover{transform:translateY(-4px)}
 .style .photos{display:grid;grid-template-columns:repeat(4,1fr)}
 .style img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
@@ -238,7 +242,7 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
     <p id="finArtiste"></p>
     <h2 id="finScore"></h2>
     <p id="bilan"></p>
-    <div class="boutons"><button class="action" id="defier">Challenge a friend</button><button class="action second" id="rejouer">Play again</button><button class="action second" id="changer">Change artist</button></div>
+    <div class="boutons"><button class="action" id="defier">Challenge a friend</button><button class="action second" id="rejouer">Play again</button><button class="action second" id="aimer"></button><button class="action second" id="changer">Change artist</button></div>
     <p id="etatDefi" role="status" hidden></p>
     <input id="lienDefi" readonly aria-label="Challenge link" hidden>
     <ol id="recap"></ol>
@@ -377,6 +381,17 @@ const memoire = {
   lire(id){ try{return +localStorage.getItem("record-"+id)||0}catch{return 0} },
   ecrire(id,v){ try{localStorage.setItem("record-"+id,v)}catch{} }
 };
+// Artistes aimés : [id, nom, photo], le plus récent en premier
+const favoris = {
+  liste:[],
+  a(id){ return this.liste.some(a=>a[0]===id); },
+  basculer(a){
+    this.liste=this.a(a[0])?this.liste.filter(x=>x[0]!==a[0]):[a,...this.liste];
+    try{localStorage.setItem("favoris",JSON.stringify(this.liste))}catch{}
+  }
+};
+try{ const l=JSON.parse(localStorage.getItem("favoris")); if(Array.isArray(l)) favoris.liste=l.filter(a=>Array.isArray(a)&&Number.isSafeInteger(a[0])&&a[1]); }catch{}
+const AIMES = "Liked artists";
 function montrer(id){ for(const s of ["menu","styles","annees","ecoute","vote","sacre","accueil","defi","attente","jeu","fin"]) $(s).hidden = s!==id; scrollTo(0,0); }
 
 // Deezer n'autorise pas fetch() depuis une page, mais accepte le JSONP.
@@ -597,6 +612,8 @@ function terminer(p){
     const li=el("li"); li.append(pochette(r.titre.image),el("span","",r.titre.nom),el("b",r.points?"":"zero",r.points?`+${nb(r.points)}`:"0")); return li;
   }));
   $("rejouer").onclick=()=>lancer(p.artiste);
+  const aimer=()=>{ $("aimer").textContent=favoris.a(id)?"♥\uFE0E Liked":"♡\uFE0E Like artist"; $("aimer").setAttribute("aria-pressed",String(favoris.a(id))); };
+  $("aimer").onclick=()=>{ favoris.basculer(p.artiste); aimer(); }; aimer();
   montrer("fin");
 }
 
@@ -634,11 +651,12 @@ function photo([id,,code]){
 
 function pageStyles(){
   arreter(); oublierDefi();
-  $("listeStyles").replaceChildren(...STYLES.map(s=>{
+  $("listeStyles").replaceChildren(...[[AIMES,favoris.liste],...STYLES].map(s=>{
     const b=el("button","style"), photos=el("span","photos"), bas=el("span","bas");
     // « All » montre un artiste de 4 styles différents
     photos.append(...(s[0]==="All"?[1,2,3,7].map(n=>STYLES[n][1][0]):s[1].slice(0,4)).map(photo));
-    bas.append(el("strong","",s[0]),el("small","",`${s[1].length} artists`));
+    if(!s[1].length){ photos.className="photos sans"; photos.textContent="♥\uFE0E"; }
+    bas.append(el("strong","",s[0]),el("small","",`${s[1].length} artist${s[1].length===1?"":"s"}`));
     b.append(photos,bas); b.onclick=()=>{ style=s; accueil(); }; return b;
   }));
   montrer("styles");
@@ -649,12 +667,18 @@ const enArtiste = a => [a.id,a.name,a.picture_medium?.match(/\/artist\/([0-9a-f]
 function carteArtiste(a){
   const r=memoire.lire(a[0]), b=el("button","artiste");
   b.append(photo(a),el("span","nom",a[1]),el("span","record",r?`Best ${nb(r)} pts`:"Not played yet"));
-  b.onclick=()=>lancer(a); return b;
+  b.onclick=()=>lancer(a);
+  const c=el("div","case"), coeur=el("button","coeur");
+  const dessiner=()=>{ const oui=favoris.a(a[0]); coeur.textContent=oui?"♥\uFE0E":"♡\uFE0E"; coeur.setAttribute("aria-pressed",String(oui)); };
+  coeur.setAttribute("aria-label",`Like ${a[1]}`); dessiner();
+  coeur.onclick=()=>{ favoris.basculer(a); dessiner(); };
+  c.append(b,coeur); return c;
 }
 
 function accueil(){
   arreter();
   oublierDefi();
+  if(style[0]===AIMES) style=[AIMES,favoris.liste];
   const [nom,artistes]=style;
   $("nomStyle").textContent=nom==="All"?"All artists":nom;
   $("recherche").value=""; $("artistes").replaceChildren(...artistes.map(carteArtiste)); chercher();
@@ -675,6 +699,7 @@ function chercher(){
   $("artistes").classList.toggle("vide",!affiches.size);
   $("ailleurs").replaceChildren(); $("titreAilleurs").hidden=true;
   const dire=t=>{ $("aucun").textContent=t; $("aucun").hidden=!t; };
+  if(!texte && !style[1].length) return dire("No liked artists yet. Tap the heart on an artist to find them here.");
   if(texte.length<2) return dire(affiches.size?"":"Keep typing to search Deezer.");
   dire(affiches.size?"":"Searching…");
   attenteRecherche=setTimeout(async()=>{
