@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Dix secondes, les jeux de musique entre potes",
-  "short_name": "Dix secondes",
-  "description": "Blind test et hymne de l'année.",
-  "lang": "fr",
+  "name": "Ten Seconds, music games with friends",
+  "short_name": "Ten Seconds",
+  "description": "Guess the song, or vote for the anthem of the year.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

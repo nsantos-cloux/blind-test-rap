@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Un blind test contre la montre, du rap à la pop, et un vote entre potes pour élire l'hymne de l'année.">
+<meta name="description" content="Guess the song against the clock, from rap to pop, or vote with friends for the anthem of the year.">
 <meta name="theme-color" content="#2430c9">
-<meta property="og:title" content="Dix secondes, les jeux de musique entre potes">
-<meta property="og:description" content="Un blind test contre la montre, du rap à la pop, et un vote entre potes pour élire l'hymne de l'année.">
+<meta property="og:title" content="Ten Seconds, music games with friends">
+<meta property="og:description" content="Guess the song against the clock, from rap to pop, or vote with friends for the anthem of the year.">
 <meta property="og:image" content="https://nsantos-cloux.github.io/blind-test-rap/icone-512.png">
-<meta name="apple-mobile-web-app-title" content="Dix secondes">
+<meta name="apple-mobile-web-app-title" content="Ten Seconds">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
-<title>Dix secondes, les jeux de musique entre potes</title>
+<title>Ten Seconds, music games with friends</title>
 <style>
 :root{
   --bleu:#2430c9; --nuit:#141b78; --blanc:#fff; --encre:#10143f;
@@ -41,7 +41,10 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 .colonne{max-width:560px;margin:auto;padding:20px}
 .barre{display:flex;justify-content:space-between;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
 .barre b{font-size:1.25rem}
-.lien{background:none;padding:10px 0;color:var(--doux);text-decoration:underline;text-underline-offset:3px}
+.lien{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 20px 8px 16px;border-radius:23px;background:var(--blanc);color:var(--encre);font-weight:800;box-shadow:0 3px 12px #0004}
+.lien::before{content:"←";font-size:1.3rem;line-height:1}
+.lien:hover{background:var(--jaune)}
+#styles>.lien,#accueil>.lien,#annees>.lien{position:sticky;top:12px;z-index:5;margin-bottom:22px}
 #etapes{display:flex;gap:5px;margin:12px 0 22px}
 #etapes i{flex:1;height:6px;border-radius:3px;background:var(--nuit)}
 #etapes .ici{background:var(--blanc)} #etapes .ok{background:#3ddb91} #etapes .non{background:#ff6b7c}
@@ -80,12 +83,14 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 #installer{margin-top:24px}
 #aideIphone{margin-top:24px;color:var(--doux)}
 #jeux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:32px}
-.carte{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:26px;border-radius:20px;background:var(--jaune);color:var(--encre);transition:transform .15s}
+.carte{display:block;padding:0;text-align:left;border-radius:20px;overflow:hidden;background:var(--jaune);color:var(--encre);transition:transform .15s}
 .carte:hover{transform:translateY(-4px)}
 .carte.claire{background:var(--blanc)}
-.carte .grand{font:900 clamp(4.5rem,18vw,7.5rem)/1 var(--titre);letter-spacing:-.05em;margin-bottom:22px}
-.carte strong{font:900 1.6rem/1.1 var(--titre);letter-spacing:-.02em}
-.carte .texte{margin-top:8px;font-size:1.05rem}
+.mosaique{display:grid;grid-template-columns:repeat(3,1fr);background:var(--nuit)}
+.mosaique img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.legende{display:block;padding:18px 22px 22px}
+.legende strong{display:block;font:900 clamp(1.5rem,5vw,1.9rem)/1.1 var(--titre);letter-spacing:-.02em}
+.legende span{display:block;margin-top:6px;font-size:1.05rem}
 #joueurs{display:flex;align-items:center;gap:14px;margin-bottom:28px;font-weight:700;font-size:1.1rem}
 #joueurs button{width:48px;height:48px;border-radius:12px;background:var(--nuit);font-size:1.5rem;font-weight:800}
 #joueurs button:disabled{opacity:.4;cursor:default}
@@ -144,82 +149,82 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
 <body>
 <main>
   <section id="menu">
-    <h1>À quoi on joue ?</h1>
+    <h1>What are we playing?</h1>
     <div id="jeux">
-      <button class="carte" id="versQuiz"><span class="grand">10 s</span><strong>Blind test</strong><span class="texte">Rap, pop, reggaeton, rock… Choisis un artiste et trouve le titre avant la fin du chrono.</span></button>
-      <button class="carte claire" id="versHymne"><span class="grand">N° 1</span><strong>L'hymne de l'année</strong><span class="texte">Écoutez 10 tubes d'une année tirés au hasard, puis votez entre potes.</span></button>
+      <button class="carte" id="versQuiz"><span class="mosaique"></span><span class="legende"><strong>Guess the song</strong><span>You have 10 seconds</span></span></button>
+      <button class="carte claire" id="versHymne"><span class="mosaique"></span><span class="legende"><strong>Anthem of the year</strong><span>Vote with your friends</span></span></button>
     </div>
-    <button class="action" id="installer" hidden>Installer l'app</button>
-    <p id="aideIphone" hidden>Pour l'installer sur iPhone : touche Partager, puis « Sur l'écran d'accueil ».</p>
+    <button class="action" id="installer" hidden>Install the app</button>
+    <p id="aideIphone" hidden>To install it on iPhone: tap Share, then “Add to Home Screen”.</p>
   </section>
 
   <section id="annees" hidden>
-    <button class="lien versMenu">Retour aux jeux</button>
-    <h1>Quel est l'hymne de l'année ?</h1>
-    <p>10 sons sont tirés au hasard dans le top 50 de l'année en France. Vous écoutez 5 secondes de chacun, puis chacun vote en secret en se passant le téléphone.</p>
-    <div id="joueurs"><span>Joueurs</span><button id="moins" aria-label="Un joueur de moins">−</button><output id="nbJoueurs"></output><button id="plus" aria-label="Un joueur de plus">+</button></div>
+    <button class="lien versMenu">All games</button>
+    <h1>What was the anthem of the year?</h1>
+    <p>We pick 10 random songs from that year's top 50 in France. Listen to 5 seconds of each, then pass the phone around and vote in secret.</p>
+    <div id="joueurs"><span>Players</span><button id="moins" aria-label="One player fewer">−</button><output id="nbJoueurs"></output><button id="plus" aria-label="One more player">+</button></div>
     <div id="listeAnnees"></div>
-    <p class="source">Classements annuels du SNEP de 2016 à 2024, SNEP et Deezer pour 2025, Deezer France pour 2026.</p>
+    <p class="source">Yearly charts for France: SNEP for 2016 to 2024, SNEP and Deezer for 2025, Deezer for 2026.</p>
   </section>
 
   <section id="ecoute" class="colonne" hidden>
-    <div class="barre"><button class="lien quitterHymne">Quitter</button><b id="ecouteAnnee"></b><span id="ecouteNumero"></span></div>
+    <div class="barre"><button class="lien quitterHymne">Quit</button><b id="ecouteAnnee"></b><span id="ecouteNumero"></span></div>
     <div id="jauge"><i></i></div>
     <img id="ecouteImage" alt="">
     <div class="infos"><h2 id="ecouteTitre"></h2><p class="artisteSon" id="ecouteArtiste"></p></div>
-    <div class="boutons"><button class="action" id="pause">Pause</button><button class="action second" id="passer">Son suivant</button></div>
+    <div class="boutons"><button class="action" id="pause">Pause</button><button class="action second" id="passer">Next song</button></div>
   </section>
 
   <section id="vote" class="colonne" hidden>
-    <div class="barre"><button class="lien quitterHymne">Quitter</button><b id="voteAnnee"></b></div>
+    <div class="barre"><button class="lien quitterHymne">Quit</button><b id="voteAnnee"></b></div>
     <h2 id="voteTitre"></h2>
     <p id="voteAide"></p>
     <div id="bulletins"></div>
-    <button class="action" id="valider" disabled>Valider mon vote</button>
+    <button class="action" id="valider" disabled>Confirm my vote</button>
   </section>
 
   <section id="sacre" class="colonne" hidden>
     <h2 id="sacreTitre"></h2>
     <img id="sacreImage" alt="">
     <p id="sacreNom"></p>
-    <div class="boutons"><button class="action" id="departager" hidden>Départager</button><button class="action" id="rejouerAnnee"></button><button class="action second" id="autreAnnee">Autre année</button><button class="action second versMenu">Retour aux jeux</button></div>
+    <div class="boutons"><button class="action" id="departager" hidden>Break the tie</button><button class="action" id="rejouerAnnee"></button><button class="action second" id="autreAnnee">Another year</button><button class="action second versMenu">All games</button></div>
     <ol id="classement"></ol>
   </section>
 
   <section id="styles" hidden>
-    <button class="lien versMenu">Retour aux jeux</button>
-    <h1>Tu écoutes quoi ?</h1>
+    <button class="lien versMenu">All games</button>
+    <h1>What do you listen to?</h1>
     <div id="listeStyles"></div>
   </section>
 
   <section id="accueil" hidden>
-    <button class="lien" id="versStyles">Retour aux styles</button>
+    <button class="lien" id="versStyles">Genres</button>
     <h1 id="nomStyle"></h1>
-    <p>Choisis un artiste. Tu entends un extrait, tu as 4 réponses. Plus tu réponds vite, plus tu marques de points.</p>
-    <input id="recherche" type="search" placeholder="Chercher un artiste" aria-label="Chercher un artiste" autocomplete="off" hidden>
+    <p>Pick an artist. You hear a clip and get 4 answers. The faster you answer, the more points you score.</p>
+    <input id="recherche" type="search" placeholder="Search for an artist" aria-label="Search for an artist" autocomplete="off" hidden>
     <div id="artistes"></div>
-    <p id="aucun" hidden>Aucun artiste trouvé. Essaie un autre nom.</p>
+    <p id="aucun" hidden>No artist found. Try another name.</p>
   </section>
 
   <section id="defi" class="colonne" hidden>
     <h2 id="defiTitre"></h2>
-    <p>Score à battre : <strong id="defiScore"></strong>. Tu auras les mêmes questions et les mêmes réponses.</p>
-    <div class="boutons"><button class="action" id="relever">Relever le défi</button><button class="action second" id="refuser">Voir les styles</button></div>
+    <p>Score to beat: <strong id="defiScore"></strong>. You get the same questions and the same answers.</p>
+    <div class="boutons"><button class="action" id="relever">Take the challenge</button><button class="action second" id="refuser">See the genres</button></div>
   </section>
 
   <section id="attente" hidden>
     <h2 id="attenteTexte"></h2>
-    <button class="action" id="attenteRetour" hidden>Retour</button>
+    <button class="action" id="attenteRetour" hidden>Back</button>
   </section>
 
   <section id="jeu" class="colonne" hidden>
-    <div class="barre"><button class="lien" id="quitter">Quitter</button><span id="numero"></span><b id="score"></b></div>
+    <div class="barre"><button class="lien" id="quitter">Quit</button><span id="numero"></span><b id="score"></b></div>
     <div id="etapes"></div>
     <div id="scene">
       <div id="chrono" role="timer"><span id="secondes">10</span></div>
       <div><h2 id="nomArtiste"></h2><p id="message" aria-live="polite"></p></div>
     </div>
-    <button class="action" id="debloquer" hidden>Lancer le son</button>
+    <button class="action" id="debloquer" hidden>Play the sound</button>
     <div id="choix"></div>
   </section>
 
@@ -227,13 +232,13 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
     <p id="finArtiste"></p>
     <h2 id="finScore"></h2>
     <p id="bilan"></p>
-    <div class="boutons"><button class="action" id="defier">Défie un pote</button><button class="action second" id="rejouer">Rejouer</button><button class="action second" id="changer">Changer d'artiste</button></div>
+    <div class="boutons"><button class="action" id="defier">Challenge a friend</button><button class="action second" id="rejouer">Play again</button><button class="action second" id="changer">Change artist</button></div>
     <p id="etatDefi" role="status" hidden></p>
-    <input id="lienDefi" readonly aria-label="Lien du défi" hidden>
+    <input id="lienDefi" readonly aria-label="Challenge link" hidden>
     <ol id="recap"></ol>
   </section>
 </main>
-<footer>Extraits et pochettes fournis par Deezer</footer>
+<footer>Clips and artwork provided by Deezer</footer>
 
 <script>
 // ---------- Réglages ----------
@@ -247,7 +252,7 @@ const PAUSE = 3200;          // ms pendant lesquelles la bonne réponse reste af
 // Pour ajouter un artiste dans un style : [identifiant Deezer, nom]. L'identifiant est dans l'adresse deezer.com/artist/...
 // Le 3e élément (code de la photo) est facultatif.
 const STYLES = [
-  ["Rap FR",[
+  ["French Rap",[
     [121672292,"Werenoi","c9a941ffdfec123385b9e0b8b20f9ac0"], [1191615,"Jul","16eb681d72934d4db17088dfc216669d"], [7365500,"Josman","e9630e8b96ef8bae99192df7d7936d34"],
     [337973,"Bouss","76f414b6e2dba3ff2d0e7c4b4dd87bc4"], [5542343,"Ninho","7601c5c0e2bd16cb585898316fd0dfec"], [390,"Booba","38b687e97c6874e744d305ef2ca8d0d0"],
     [162665,"SCH","50e50c8c9204a9bb953303de2ff52fe8"], [1519461,"PNL","9277fdce45b79945918c24f69cb6e8e3"], [9197980,"Damso","f1a596b126611260994271ce4cb54bb0"],
@@ -259,7 +264,7 @@ const STYLES = [
     [4448630,"Maes","14c919011b4dc5575aa64bcf7311aa5d"], [14621667,"Koba LaD","93372c1fdc04dba60644e7d6b4e238e3"], [2957,"Zed","dbebf5dee266c21c327ead6c0d56f3fa"],
     [132179322,"Jolagreen23","ee7069da951e11e206128ffb55e1f3d7"]
   ]],
-  ["Rap US",[
+  ["US Rap",[
     [246791,"Drake","eb0ed5b21d1ea5af021fc074ded0e91f"], [525046,"Kendrick Lamar","be0a7c550567f4af0ed202d7235b74d6"], [4495513,"Travis Scott","8d8316146026d7e6ce377e314536df62"],
     [13,"Eminem","0f30bbd33a680030054af004d698d6ac"], [230,"Kanye West","bb76c2ee3b068726ab4c37b0aabdb57a"], [6853403,"21 Savage","76b4cd56c7e94e8d2bdc3e2157e1080f"],
     [165930,"Future","1a695ee9c2cb49fab81d408836100ff3"], [398521,"Lil Baby","40eb91eecca8f455b0ce06da80509775"], [7543848,"Post Malone","a5a8cca44e7eab2db7d44e039bed2574"],
@@ -288,7 +293,7 @@ const STYLES = [
     [5536564,"Arcángel","100cfefb7a2040b4db01f90fbf969392"], [5412407,"Sech","df603ce80d18e234c1cfc66a14c1713e"], [215091,"Tito El Bambino","1416777e949918b9d9d2aa89d2d606fd"],
     [1611773,"El Alfa","000d442d159dfea888bc4b905f17fb85"]
   ]],
-  ["Rap espagnol",[
+  ["Spanish Rap",[
     [12487862,"Bizarrap","e121c1ef9b1135e6a5b71c1e65ab10b4"], [10580067,"Rels B","d504648fd4842cfa7c89d9f835dac4e8"], [4902904,"Duki","795d09a17bc833425e4b88639bb931af"],
     [8613614,"Eladio Carrión","98a7d648d71fca1e24ecd3b48866b017"], [1333264,"Trueno","40817904aa568c1b2a7335076ca7099b"], [111130212,"Morad","4c4e5e8049c0d7ff36e9fb8924dff724"],
     [6705223,"Quevedo","79880cc1b999b15567e332203464c34e"], [5620251,"C. Tangana","e22bb9c67981fd3e6bcff160660c6bd5"], [15373,"Mala Rodríguez","29705d20e736f5d7a038ff4128fa987d"],
@@ -305,7 +310,7 @@ const STYLES = [
     [4674484,"Mr Eazi","3a6b88b04cc99aff2c01f1700b6f7811"], [15190997,"Fireboy DML","8c65afc80b39fb12976ebdb36b7e0095"], [734,"Magic System","de7ce17218a913079da4d45d53ada004"],
     [84324,"Koffi Olomidé","990c9a9bc1cf5ac887c71447a765bf37"]
   ]],
-  ["Variété française",[
+  ["French Pop",[
     [310260,"Stromae","3634186855460543a9476870a912a31a"], [1042268,"Angèle","0f94e17cc0c77cc18c2751fd0e269a32"], [47,"Indochine","979737d7f35c3321476ca368d344a7e7"],
     [1120,"Jean-Jacques Goldman","b0203e76d3416e351fee48ce463f13f2"], [198,"Céline Dion","e3ae78e5c49ed42342513d5a248b9c4c"], [1060,"Johnny Hallyday","a8cbf6cc9d2808237b23b1159b56afba"],
     [5835993,"Vianney","87bb500c5a5004e68c3b6b3cae5765a7"], [4453455,"Louane","865ee56718de5f1040afe57bcdb93f96"], [4889156,"Clara Luciani","496bf6ea74ccb0c597e3e6e8fc58aa7b"],
@@ -324,7 +329,7 @@ const STYLES = [
     [860,"Pink Floyd","0aaad29662a33e33350f999d6b26e517"], [13612387,"Måneskin","b5ee25137476918b7660f80529981436"], [927,"Oasis","4bf3bc8291361eb562d188c2b92b7b86"],
     [566,"Foo Fighters","c2a443972cacf77896f91a66b30bfd9e"], [1981,"The Police","5b4796f1d81da41fa45db0eda8d51b04"]
   ]],
-  ["Électro",[
+  ["Electronic",[
     [27,"Daft Punk","638e69b9caaf9f9f3f8826febea7b543"], [542,"David Guetta","2d527fa03e106ed82a28f161694278d3"], [12178,"Calvin Harris","a53031d02dc2f8a8eb15d117c015d5eb"],
     [293585,"Avicii","82e214b0cb39316f4a12a082fded54f6"], [482758,"DJ Snake","f4b1cf6875953f8747a73006928ae172"], [5992092,"Kungs","06ffaa749f954fac0e35ca1917efa542"],
     [3968561,"Martin Garrix","4cab1c0cbe0edc1b3d2234873abc485e"], [434,"Tiësto","b6ff15612b6ef51e5a552e4bd6abefd6"], [282118,"Major Lazer","2a610a5ebed40d1187b5599066052cb3"],
@@ -334,9 +339,9 @@ const STYLES = [
     [157,"Bob Sinclar","ea0b8cd4c1ba63cc562857b9710a0a30"], [2046,"Martin Solveig","c4a08c692723fa041ebbd4bc08c2e7bd"]
   ]]
 ];
-// « Tout » regroupe tous les artistes, sans doublon, par ordre alphabétique
-const ARTISTES = [...new Map(STYLES.flatMap(s=>s[1]).map(a=>[a[0],a])).values()].sort((a,b)=>a[1].localeCompare(b[1],"fr",{ignorePunctuation:true}));
-STYLES.push(["Tout",ARTISTES]);
+// « All » regroupe tous les artistes, sans doublon, par ordre alphabétique
+const ARTISTES = [...new Map(STYLES.flatMap(s=>s[1]).map(a=>[a[0],a])).values()].sort((a,b)=>a[1].localeCompare(b[1],"en",{ignorePunctuation:true}));
+STYLES.push(["All",ARTISTES]);
 
 const EXTRAIT = 5;           // secondes par son dans « L'hymne de l'année »
 const NB_SONS = 10;          // sons tirés au hasard à chaque partie
@@ -358,7 +363,7 @@ const RANGS_CONNUS = {2025:10}; // en 2025, seul le top 10 officiel est connu, l
 
 // ---------- Outils ----------
 const $ = id => document.getElementById(id);
-const nb = n => n.toLocaleString("fr-FR");
+const nb = n => n.toLocaleString("en-US");
 const melange = t => { t=[...t]; for(let i=t.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t[i],t[j]]=[t[j],t[i]]} return t; };
 const el = (balise, classe, texte) => { const e=document.createElement(balise); if(classe)e.className=classe; if(texte!=null)e.textContent=texte; return e; };
 const pochette = url => { const i=el("img"); i.src=url; i.alt=""; return i; };
@@ -427,13 +432,13 @@ async function questionsDuDefi(defi,titres){
 }
 
 async function partager(p){
-  const url=lienDefi(p), texte=`J'ai fait ${nb(p.score)} pts au blind test ${p.artiste[1]}. Tu fais mieux ?`;
+  const url=lienDefi(p), texte=`I scored ${nb(p.score)} pts on the ${p.artiste[1]} music quiz. Can you beat me?`;
   const dire=t=>{ $("etatDefi").textContent=t; $("etatDefi").hidden=false; };
   if(navigator.share && matchMedia("(pointer:coarse)").matches){
     try{ await navigator.share({text:texte,url}); return; }catch(e){ if(e.name==="AbortError") return; }
   }
-  try{ await navigator.clipboard.writeText(`${texte} ${url}`); dire("Lien copié, colle-le dans ta conversation."); }
-  catch{ $("lienDefi").value=url; $("lienDefi").hidden=false; $("lienDefi").select(); dire("Copie ce lien et envoie-le :"); }
+  try{ await navigator.clipboard.writeText(`${texte} ${url}`); dire("Link copied. Paste it in your chat."); }
+  catch{ $("lienDefi").value=url; $("lienDefi").hidden=false; $("lienDefi").select(); dire("Copy this link and send it:"); }
 }
 
 // ---------- Partie ----------
@@ -453,7 +458,7 @@ async function lancer(artiste,defi=null){
   debloquerSon();
   const p = partie = {artiste, defi, score:0, index:-1, resultats:[], ouverte:false};
   hymne=null; $("attenteRetour").onclick=accueil;
-  $("attenteTexte").textContent=`On prépare les sons de ${nom}…`; $("attenteRetour").hidden=true;
+  $("attenteTexte").textContent=`Loading songs by ${nom}…`; $("attenteRetour").hidden=true;
   montrer("attente");
   try{
     p.titres=await chargerTitres(id);
@@ -462,7 +467,7 @@ async function lancer(artiste,defi=null){
     if(defi && !p.questions.length) throw new Error("défi illisible");
   }catch(e){
     if(partie!==p) return;
-    $("attenteTexte").textContent="Impossible de charger les sons. Vérifie ta connexion ou ton bloqueur de pub, puis réessaie.";
+    $("attenteTexte").textContent="The songs couldn't be loaded. Check your connection or ad blocker, then try again.";
     $("attenteRetour").hidden=false; return;
   }
   if(partie!==p) return;
@@ -483,10 +488,10 @@ function poser(p){
   const titre=p.questions[p.index];
   p.ouverte=false; p.debut=null;
   const essai=p.essai=(p.essai||0)+1;
-  $("numero").textContent=`${p.index+1} sur ${p.questions.length}`;
+  $("numero").textContent=`${p.index+1} of ${p.questions.length}`;
   $("score").textContent=`${nb(p.score)} pts`;
   $("etapes").replaceChildren(...p.questions.map((_,i)=>el("i", i===p.index?"ici":p.resultats[i]?(p.resultats[i].points?"ok":"non"):"")));
-  $("message").className=""; $("message").textContent="Chargement du son…";
+  $("message").className=""; $("message").textContent="Loading the sound…";
   $("debloquer").hidden=true;
   chrono(DUREE);
 
@@ -504,7 +509,7 @@ function poser(p){
     if(!valable()||p.debut) return;
     clearTimeout(secours);
     p.debut=performance.now(); p.ouverte=true;
-    $("debloquer").hidden=true; $("message").textContent="Quel est ce titre ?";
+    $("debloquer").hidden=true; $("message").textContent="What song is this?";
     p.boutons.forEach(b=>b.disabled=false);
     tic(p,essai);
   };
@@ -519,7 +524,7 @@ function poser(p){
 function jouer(valable){
   audio.play().catch(e=>{
     if(valable() && e.name==="NotAllowedError"){
-      $("message").textContent="Ton navigateur a bloqué le son."; $("debloquer").hidden=false;
+      $("message").textContent="Your browser blocked the sound."; $("debloquer").hidden=false;
       $("debloquer").onclick=()=>jouer(valable);
     }
   });
@@ -529,7 +534,7 @@ function jouer(valable){
 function remplacer(p){
   const autre=p.reserve.pop();
   if(autre){ p.questions[p.index]=autre; poser(p); return; }
-  arreter(); $("attenteTexte").textContent="Les extraits ne se chargent plus. Réessaie dans un instant.";
+  arreter(); $("attenteTexte").textContent="The clips stopped loading. Try again in a moment.";
   $("attenteRetour").hidden=false; montrer("attente");
 }
 
@@ -557,12 +562,12 @@ function repondre(p,choix){
   p.resultats[p.index]={titre,points,temps};
   for(const b of p.boutons){
     b.disabled=true;
-    if(b.titre===titre){ b.classList.add("vraie"); b.lastChild.textContent="Bonne réponse"; }
-    else if(b.titre===choix){ b.classList.add("fausse"); b.lastChild.textContent="Raté"; }
+    if(b.titre===titre){ b.classList.add("vraie"); b.lastChild.textContent="Correct"; }
+    else if(b.titre===choix){ b.classList.add("fausse"); b.lastChild.textContent="Wrong"; }
   }
   $("etapes").children[p.index].className=juste?"ok":"non";
   $("score").textContent=`${nb(p.score)} pts`;
-  $("message").textContent=juste?`+${nb(points)} pts en ${temps.toFixed(1).replace(".",",")} s`:choix?"Raté, 0 pt":"Temps écoulé, 0 pt";
+  $("message").textContent=juste?`+${nb(points)} pts in ${temps.toFixed(1)}s`:choix?"Wrong, 0 pts":"Time's up, 0 pts";
   if(juste) $("message").className="gain";
   setTimeout(()=>suivante(p),PAUSE);
 }
@@ -575,10 +580,10 @@ function terminer(p){
   if(p.score>ancien) memoire.ecrire(id,p.score);
   $("finArtiste").textContent=nom;
   $("finScore").textContent=`${nb(p.score)} pts`;
-  $("bilan").textContent=`${bons} sur ${p.questions.length} trouvés. `+(p.score>ancien?"C'est ton nouveau record.":`Ton record : ${nb(ancien)} pts.`);
+  $("bilan").textContent=`${bons} out of ${p.questions.length} correct. `+(p.score>ancien?"That's your new best score.":`Your best score: ${nb(ancien)} pts.`);
   if(p.defi){
     const ecart=p.score-p.defi.score;
-    $("bilan").textContent=(ecart>0?`Défi gagné avec ${nb(ecart)} pts d'avance ! `:ecart<0?`Défi perdu, il te manque ${nb(-ecart)} pts. `:"Égalité parfaite ! ")+$("bilan").textContent;
+    $("bilan").textContent=(ecart>0?`You won the challenge by ${nb(ecart)} pts! `:ecart<0?`You lost the challenge by ${nb(-ecart)} pts. `:"It's a tie! ")+$("bilan").textContent;
   }
   $("etatDefi").hidden=$("lienDefi").hidden=true;
   $("defier").onclick=()=>partager(p);
@@ -593,7 +598,7 @@ function ouvrir(){
   const d=lireDefi();
   if(!d) return menu();
   arreter();
-  $("defiTitre").textContent=`On te défie sur ${d.artiste[1]}`;
+  $("defiTitre").textContent=`You've been challenged on ${d.artiste[1]}`;
   $("defiScore").textContent=`${nb(d.score)} pts`;
   style=STYLES.find(s=>s[1].some(a=>a[0]===d.artiste[0]));
   $("relever").onclick=()=>lancer(d.artiste,d);
@@ -616,9 +621,9 @@ function pageStyles(){
   arreter(); oublierDefi();
   $("listeStyles").replaceChildren(...STYLES.map(s=>{
     const b=el("button","style"), photos=el("span","photos"), bas=el("span","bas");
-    // « Tout » montre un artiste de 4 styles différents
-    photos.append(...(s[0]==="Tout"?[1,2,3,7].map(n=>STYLES[n][1][0]):s[1].slice(0,4)).map(photo));
-    bas.append(el("strong","",s[0]),el("small","",`${s[1].length} artistes`));
+    // « All » montre un artiste de 4 styles différents
+    photos.append(...(s[0]==="All"?[1,2,3,7].map(n=>STYLES[n][1][0]):s[1].slice(0,4)).map(photo));
+    bas.append(el("strong","",s[0]),el("small","",`${s[1].length} artists`));
     b.append(photos,bas); b.onclick=()=>{ style=s; accueil(); }; return b;
   }));
   montrer("styles");
@@ -628,11 +633,11 @@ function accueil(){
   arreter();
   oublierDefi();
   const [nom,artistes]=style;
-  $("nomStyle").textContent=nom==="Tout"?"Tous les artistes":nom;
+  $("nomStyle").textContent=nom==="All"?"All artists":nom;
   $("recherche").hidden=artistes.length<=40; $("recherche").value=""; $("aucun").hidden=true;
   $("artistes").replaceChildren(...artistes.map(a=>{
     const r=memoire.lire(a[0]), b=el("button","artiste");
-    b.append(photo(a),el("span","nom",a[1]),el("span","record",r?`Record ${nb(r)} pts`:"Pas encore joué"));
+    b.append(photo(a),el("span","nom",a[1]),el("span","record",r?`Best ${nb(r)} pts`:"Not played yet"));
     b.onclick=()=>lancer(a); return b;
   }));
   montrer("accueil");
@@ -683,8 +688,8 @@ async function chargerTube(annee,id){
     if(!t.preview) return null;
     const noms=[...new Set((t.contributors||[t.artist]).map(c=>c.name))], rang=TUBES[annee].indexOf(id)+1;
     return {id, nom:t.title_short.replace(/\s*\((feat|with|from)\b.*$/i,""), son:t.preview, image:t.album.cover_big, rang,
-      place:rang<=(RANGS_CONNUS[annee]||Infinity)?`n° ${rang} en ${annee}`:`top 50 de ${annee}`,
-      artiste:noms.length>4?`${noms.slice(0,3).join(", ")} et ${noms.length-3} autres`:noms.join(", ")};
+      place:rang<=(RANGS_CONNUS[annee]||Infinity)?`No. ${rang} in ${annee}`:`top 50 of ${annee}`,
+      artiste:noms.length>4?`${noms.slice(0,3).join(", ")} and ${noms.length-3} more`:noms.join(", ")};
   }catch{ return null; }
 }
 
@@ -692,7 +697,7 @@ async function lancerHymne(annee){
   debloquerSon();
   partie=null;
   const h=hymne={annee, joueurs:nbJoueurs, lecture:0};
-  $("attenteTexte").textContent=`On tire 10 tubes de ${annee}…`;
+  $("attenteTexte").textContent=`Picking 10 hits from ${annee}…`;
   $("attenteRetour").hidden=true; $("attenteRetour").onclick=pageAnnees;
   montrer("attente");
   const {file,neufs}=tirage(annee), sons=[];
@@ -705,7 +710,7 @@ async function lancerHymne(annee){
   if(hymne!==h) return;
   h.sons=sons;   // déjà dans un ordre mélangé, pour ne pas influencer le vote
   if(h.sons.length<2){
-    $("attenteTexte").textContent="Impossible de charger les sons. Vérifie ta connexion ou ton bloqueur de pub, puis réessaie.";
+    $("attenteTexte").textContent="The songs couldn't be loaded. Check your connection or ad blocker, then try again.";
     $("attenteRetour").hidden=false; return;
   }
   retenir(annee,h.sons.map(s=>s.id),neufs);
@@ -742,35 +747,35 @@ function presenter(h,i){
   if(hymne!==h) return;
   if(i>=h.sons.length){ audio.pause(); h.lecture++; h.votes=new Map(); h.candidats=h.sons; return voter(h,1); }
   const s=h.sons[i], barre=$("jauge").firstElementChild;
-  $("ecouteNumero").textContent=`${i+1} sur ${h.sons.length}`;
+  $("ecouteNumero").textContent=`${i+1} of ${h.sons.length}`;
   $("ecouteImage").src=s.image; $("ecouteTitre").textContent=s.nom; $("ecouteArtiste").textContent=s.artiste;
   $("pause").textContent="Pause";
-  $("passer").textContent=i===h.sons.length-1?"Passer au vote":"Son suivant";
+  $("passer").textContent=i===h.sons.length-1?"Go to the vote":"Next song";
   $("passer").onclick=()=>presenter(h,i+1);
   $("pause").onclick=()=>{
     if(audio.paused){ audio.play().catch(()=>{}); $("pause").textContent="Pause"; }
-    else{ audio.pause(); $("pause").textContent="Reprendre"; }
+    else{ audio.pause(); $("pause").textContent="Resume"; }
   };
-  extrait(h,s,p=>{ barre.style.transform=`scaleX(${p})`; },()=>presenter(h,i+1),()=>{ $("pause").textContent="Lancer le son"; });
+  extrait(h,s,p=>{ barre.style.transform=`scaleX(${p})`; },()=>presenter(h,i+1),()=>{ $("pause").textContent="Play the sound"; });
 }
 
 function voter(h,joueur){
   if(hymne!==h) return;
   let choix=null;
-  $("voteTitre").textContent=h.joueurs>1?`Joueur ${joueur}, à toi de voter`:"Choisis ton hymne";
-  $("voteAide").textContent=h.joueurs>1?"Personne ne regarde. Passe le téléphone quand tu as validé.":"Touche le son qui représente le mieux l'année.";
+  $("voteTitre").textContent=h.joueurs>1?`Player ${joueur}, your turn to vote`:"Pick your anthem";
+  $("voteAide").textContent=h.joueurs>1?"No peeking! Pass the phone once you've confirmed.":"Tap the song that best captures the year.";
   $("valider").disabled=true;
   $("bulletins").replaceChildren(...h.candidats.map(s=>{
-    const ligne=el("div","ligne"), b=el("button","option"), e=el("button","reecouter","Écouter"), texte=el("span","",s.nom);
+    const ligne=el("div","ligne"), b=el("button","option"), e=el("button","reecouter","Listen"), texte=el("span","",s.nom);
     texte.append(el("small","",s.artiste)); b.append(pochette(s.image),texte); b.setAttribute("aria-pressed","false");
     b.onclick=()=>{ choix=s; for(const x of $("bulletins").querySelectorAll(".option")) x.setAttribute("aria-pressed",String(x===b)); $("valider").disabled=false; };
-    e.setAttribute("aria-label",`Écouter ${s.nom}`);
+    e.setAttribute("aria-label",`Listen to ${s.nom}`);
     e.onclick=()=>{
       const jouait=e.classList.contains("joue");
-      for(const x of $("bulletins").querySelectorAll(".joue")){ x.classList.remove("joue"); x.textContent="Écouter"; }
+      for(const x of $("bulletins").querySelectorAll(".joue")){ x.classList.remove("joue"); x.textContent="Listen"; }
       if(jouait){ h.lecture++; audio.pause(); return; }
       e.classList.add("joue"); e.textContent="Stop";
-      extrait(h,s,()=>{},()=>{ e.classList.remove("joue"); e.textContent="Écouter"; });
+      extrait(h,s,()=>{},()=>{ e.classList.remove("joue"); e.textContent="Listen"; });
     };
     ligne.append(b,e); return ligne;
   }));
@@ -784,16 +789,16 @@ function voter(h,joueur){
 }
 
 function sacrer(h){
-  const voix=s=>h.votes.get(s)||0, pluriel=n=>`${n} vote${n>1?"s":""}`;
+  const voix=s=>h.votes.get(s)||0, pluriel=n=>`${n} vote${n===1?"":"s"}`;
   const ordre=[...h.candidats].sort((a,b)=>voix(b)-voix(a)||a.rang-b.rang), haut=voix(ordre[0]);
   const gagnants=ordre.filter(s=>voix(s)===haut), egalite=gagnants.length>1;
-  $("sacreTitre").textContent=egalite?`Égalité pour ${h.annee}`:`L'hymne de ${h.annee}`;
+  $("sacreTitre").textContent=egalite?`It's a tie for ${h.annee}`:`The anthem of ${h.annee}`;
   $("sacreImage").hidden=egalite; $("sacreImage").src=ordre[0].image;
-  $("sacreNom").replaceChildren(...(egalite?[`${gagnants.length} sons ont ${pluriel(haut)} chacun.`]:[el("strong","",ordre[0].nom),` de ${ordre[0].artiste}`]));
+  $("sacreNom").replaceChildren(...(egalite?[`${gagnants.length} songs have ${pluriel(haut)} each.`]:[el("strong","",ordre[0].nom),` by ${ordre[0].artiste}`]));
   $("departager").hidden=!egalite;
   $("departager").onclick=()=>{ h.candidats=gagnants; h.votes=new Map(); voter(h,1); };
   $("rejouerAnnee").className=egalite?"action second":"action";
-  $("rejouerAnnee").textContent=`Rejouer ${h.annee}`;
+  $("rejouerAnnee").textContent=`Replay ${h.annee}`;
   $("rejouerAnnee").onclick=()=>lancerHymne(h.annee);
   $("classement").replaceChildren(...ordre.map(s=>{
     const li=el("li"), t=el("span","",s.nom); t.append(el("small","",`${s.artiste} (${s.place})`));
@@ -802,6 +807,11 @@ function sacrer(h){
   montrer("sacre");
   if(!egalite) extrait(h,ordre[0],()=>{},()=>{});
 }
+// Photos de l'accueil : 6 artistes pour le quiz, 6 pochettes de tubes pour l'hymne
+const VITRINE_ARTISTES = [564,1191615,10583405,4050205,8909272,13];
+const VITRINE_POCHETTES = ["fd00ebd6d30d7253f813dba3bb1c66a9", "107c2b43f10c249077c1f7618563bb63", "d26b907ad10293b61b3d1b4b845e153b", "7985ef4ccd9e66af2fc3c18d629689aa", "98610629a40996b61b3d24bd5ab8c2e1", "b0e936124f59e669ddba02ebe5893f95"];
+$("versQuiz").firstElementChild.append(...VITRINE_ARTISTES.map(id=>photo(ARTISTES.find(a=>a[0]===id))));
+$("versHymne").firstElementChild.append(...VITRINE_POCHETTES.map(c=>pochette(`https://cdn-images.dzcdn.net/images/cover/${c}/264x264-000000-80-0-0.jpg`)));
 $("versQuiz").onclick=pageStyles;
 $("versHymne").onclick=$("autreAnnee").onclick=pageAnnees;
 $("moins").onclick=()=>changerJoueurs(-1); $("plus").onclick=()=>changerJoueurs(1);
