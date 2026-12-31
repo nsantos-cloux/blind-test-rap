@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Choisis un rappeur, écoute l'extrait et trouve le titre en moins de 10 secondes.">
+<meta name="theme-color" content="#2430c9">
+<meta property="og:title" content="Dix secondes, le blind test rap FR">
+<meta property="og:description" content="Choisis un rappeur, écoute l'extrait et trouve le titre en moins de 10 secondes.">
+<meta property="og:image" content="https://nsantos-cloux.github.io/blind-test-rap/icone-512.png">
+<meta name="apple-mobile-web-app-title" content="Dix secondes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
 <title>Dix secondes, le blind test rap FR</title>
 <style>
 :root{
@@ -68,6 +77,13 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 #recap b{font-variant-numeric:tabular-nums}
 #recap .zero{color:var(--doux);font-weight:500}
 
+#installer{margin:-12px 0 32px}
+#aideIphone{margin:-12px 0 32px;color:var(--doux)}
+#defi h2{font-size:clamp(2.2rem,10vw,3.6rem);margin:24px 0 14px}
+#defi p{color:var(--doux);font-size:1.1rem;margin-bottom:24px}
+#defi strong{color:var(--jaune)}
+#lienDefi{width:100%;font:inherit;padding:12px;border:0;border-radius:10px;margin-bottom:20px}
+#etatDefi{color:var(--jaune);margin:-14px 0 20px}
 #attente{min-height:80vh;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:20px}
 footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px}
 @media(max-width:420px){#artistes{grid-template-columns:1fr 1fr}#chrono{width:100px;height:100px}#chrono span{width:78px;height:78px;font-size:2.1rem}}
@@ -79,7 +95,15 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
   <section id="accueil">
     <h1>Dix secondes pour trouver le titre</h1>
     <p>Choisis un artiste. Tu entends un extrait, tu as 4 réponses. Plus tu réponds vite, plus tu marques de points.</p>
+    <button class="action" id="installer" hidden>Installer l'app</button>
+    <p id="aideIphone" hidden>Pour l'installer sur iPhone : touche Partager, puis « Sur l'écran d'accueil ».</p>
     <div id="artistes"></div>
+  </section>
+
+  <section id="defi" class="colonne" hidden>
+    <h2 id="defiTitre"></h2>
+    <p>Score à battre : <strong id="defiScore"></strong>. Tu auras les mêmes questions et les mêmes réponses.</p>
+    <div class="boutons"><button class="action" id="relever">Relever le défi</button><button class="action second" id="refuser">Voir les artistes</button></div>
   </section>
 
   <section id="attente" hidden>
@@ -102,7 +126,9 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
     <p id="finArtiste"></p>
     <h2 id="finScore"></h2>
     <p id="bilan"></p>
-    <div class="boutons"><button class="action" id="rejouer">Rejouer</button><button class="action second" id="changer">Changer d'artiste</button></div>
+    <div class="boutons"><button class="action" id="defier">Défie un pote</button><button class="action second" id="rejouer">Rejouer</button><button class="action second" id="changer">Changer d'artiste</button></div>
+    <p id="etatDefi" role="status" hidden></p>
+    <input id="lienDefi" readonly aria-label="Lien du défi" hidden>
     <ol id="recap"></ol>
   </section>
 </main>
@@ -115,6 +141,7 @@ const DUREE = 10;            // secondes pour répondre
 const POINTS_MAX = 1000;     // réponse instantanée
 const POINTS_MIN = 100;      // bonne réponse à la dernière seconde
 const NB_TITRES = 50;        // on pioche dans les N titres les plus écoutés
+const SITE = "https://nsantos-cloux.github.io/blind-test-rap/"; // adresse utilisée dans les liens de défi
 const PAUSE = 3200;          // ms pendant lesquelles la bonne réponse reste affichée
 // Pour ajouter un artiste : [identifiant Deezer, nom]. L'identifiant est dans l'adresse deezer.com/artist/...
 const ARTISTES = [
@@ -137,7 +164,7 @@ const memoire = {
   lire(id){ try{return +localStorage.getItem("record-"+id)||0}catch{return 0} },
   ecrire(id,v){ try{localStorage.setItem("record-"+id,v)}catch{} }
 };
-function montrer(id){ for(const s of ["accueil","attente","jeu","fin"]) $(s).hidden = s!==id; scrollTo(0,0); }
+function montrer(id){ for(const s of ["accueil","defi","attente","jeu","fin"]) $(s).hidden = s!==id; scrollTo(0,0); }
 
 // Deezer n'autorise pas fetch() depuis une page, mais accepte le JSONP.
 let compteur = 0;
@@ -153,42 +180,86 @@ function deezer(chemin){
   });
 }
 
+const enTitre = t => ({id:t.id, nom:(t.title_short||t.title).trim(), son:t.preview, image:t.album.cover_medium});
+
 async function chargerTitres(id){
   const {data} = await deezer(`artist/${id}/top?limit=100`);
   const vus=new Set(), titres=[];
   for(const t of data){
-    const nom=(t.title_short||t.title).trim();
+    const {nom}=enTitre(t);
     const cle=nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[([].*$/,"").replace(/\s-\s.*$/,"").replace(/[^a-z0-9]/g,"")||nom;
     if(t.artist.id!==id || !t.preview || vus.has(cle)) continue;
     vus.add(cle);
-    titres.push({nom, son:t.preview, image:t.album.cover_medium});
+    titres.push(enTitre(t));
   }
   return titres.slice(0,NB_TITRES);
+}
+
+// ---------- Défis ----------
+// Tout est dans le lien : artiste.score.positions des bonnes réponses.identifiants des 4 titres de chaque question
+function lienDefi(p){
+  const bonnes=p.questions.map(q=>q.options.indexOf(q)).join("");
+  const ids=p.questions.flatMap(q=>q.options.map(t=>t.id.toString(36))).join("-");
+  return `${SITE}#defi=${p.artiste[0]}.${p.score}.${bonnes}.${ids}`;
+}
+
+function lireDefi(){
+  const m=location.hash.match(/^#defi=(\d+)\.(\d{1,5})\.([0-3]{1,20})\.([0-9a-z-]+)$/);
+  if(!m) return null;
+  const artiste=ARTISTES.find(a=>a[0]===+m[1]), ids=m[4].split("-").map(x=>parseInt(x,36));
+  if(!artiste || ids.length!==m[3].length*4 || !ids.every(Number.isSafeInteger)) return null;
+  return {artiste, score:+m[2], bonnes:[...m[3]].map(Number), ids};
+}
+
+async function questionsDuDefi(defi,titres){
+  const connus=new Map(titres.map(t=>[t.id,t]));
+  // Titres sortis du top depuis la création du défi : on les demande un par un
+  await Promise.all([...new Set(defi.ids)].filter(i=>!connus.has(i)).map(async i=>{
+    try{ const t=await deezer(`track/${i}`); if(t.preview) connus.set(i,enTitre(t)); }catch{}
+  }));
+  return defi.bonnes.map((b,n)=>{
+    const options=defi.ids.slice(n*4,n*4+4).map(i=>connus.get(i));
+    if(options.some(o=>!o)) return null;
+    const q={...options[b]}; options[b]=q; q.options=options; return q;
+  }).filter(Boolean);
+}
+
+async function partager(p){
+  const url=lienDefi(p), texte=`J'ai fait ${nb(p.score)} pts au blind test ${p.artiste[1]}. Tu fais mieux ?`;
+  const dire=t=>{ $("etatDefi").textContent=t; $("etatDefi").hidden=false; };
+  if(navigator.share && matchMedia("(pointer:coarse)").matches){
+    try{ await navigator.share({text:texte,url}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  try{ await navigator.clipboard.writeText(`${texte} ${url}`); dire("Lien copié, colle-le dans ta conversation."); }
+  catch{ $("lienDefi").value=url; $("lienDefi").hidden=false; $("lienDefi").select(); dire("Copie ce lien et envoie-le :"); }
 }
 
 // ---------- Partie ----------
 const audio = new Audio();
 let partie = null;   // l'objet change à chaque partie : les anciens minuteurs s'arrêtent seuls
 
-async function lancer(artiste){
+async function lancer(artiste,defi=null){
   const [id,nom]=artiste;
   // Lecture d'un silence pendant le clic, pour que le navigateur autorise le son ensuite
   audio.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
   audio.play().catch(()=>{});
-  const p = partie = {artiste, score:0, index:-1, resultats:[], ouverte:false};
+  const p = partie = {artiste, defi, score:0, index:-1, resultats:[], ouverte:false};
   $("attenteTexte").textContent=`On prépare les sons de ${nom}…`; $("attenteRetour").hidden=true;
   montrer("attente");
   try{
     p.titres=await chargerTitres(id);
     if(p.titres.length<4) throw new Error("pas assez de titres");
+    if(defi) p.questions=await questionsDuDefi(defi,p.titres);
+    if(defi && !p.questions.length) throw new Error("défi illisible");
   }catch(e){
     if(partie!==p) return;
     $("attenteTexte").textContent="Impossible de charger les sons. Vérifie ta connexion ou ton bloqueur de pub, puis réessaie.";
     $("attenteRetour").hidden=false; return;
   }
   if(partie!==p) return;
-  p.reserve=melange(p.titres);
-  p.questions=p.reserve.splice(0,NB_QUESTIONS);
+  const prises=new Set((p.questions||[]).map(q=>q.id));
+  p.reserve=melange(p.titres.filter(t=>!prises.has(t.id)));
+  p.questions??=p.reserve.splice(0,NB_QUESTIONS);
   $("nomArtiste").textContent=nom;
   montrer("jeu"); suivante(p);
 }
@@ -210,7 +281,7 @@ function poser(p){
   $("debloquer").hidden=true;
   chrono(DUREE);
 
-  const options=melange([titre,...melange(p.titres.filter(t=>t!==titre)).slice(0,3)]);
+  const options=titre.options??=melange([titre,...melange(p.titres.filter(t=>t!==titre)).slice(0,3)]);
   p.boutons=options.map(t=>{
     const b=el("button","option"); b.disabled=true;
     b.append(pochette(t.image),el("span","",t.nom),el("em"));
@@ -296,6 +367,12 @@ function terminer(p){
   $("finArtiste").textContent=nom;
   $("finScore").textContent=`${nb(p.score)} pts`;
   $("bilan").textContent=`${bons} sur ${p.questions.length} trouvés. `+(p.score>ancien?"C'est ton nouveau record.":`Ton record : ${nb(ancien)} pts.`);
+  if(p.defi){
+    const ecart=p.score-p.defi.score;
+    $("bilan").textContent=(ecart>0?`Défi gagné avec ${nb(ecart)} pts d'avance ! `:ecart<0?`Défi perdu, il te manque ${nb(-ecart)} pts. `:"Égalité parfaite ! ")+$("bilan").textContent;
+  }
+  $("etatDefi").hidden=$("lienDefi").hidden=true;
+  $("defier").onclick=()=>partager(p);
   $("recap").replaceChildren(...p.resultats.map(r=>{
     const li=el("li"); li.append(pochette(r.titre.image),el("span","",r.titre.nom),el("b",r.points?"":"zero",r.points?`+${nb(r.points)}`:"0")); return li;
   }));
@@ -303,8 +380,19 @@ function terminer(p){
   montrer("fin");
 }
 
+function ouvrir(){
+  const d=lireDefi();
+  if(!d) return accueil();
+  arreter();
+  $("defiTitre").textContent=`On te défie sur ${d.artiste[1]}`;
+  $("defiScore").textContent=`${nb(d.score)} pts`;
+  $("relever").onclick=()=>lancer(d.artiste,d);
+  montrer("defi");
+}
+
 function accueil(){
   arreter();
+  if(location.hash) history.replaceState(null,"",location.pathname+location.search);
   $("artistes").replaceChildren(...ARTISTES.map(a=>{
     const [id,nom]=a, r=memoire.lire(id), b=el("button","artiste");
     const i=pochette(`https://api.deezer.com/artist/${id}/image?size=big`); i.loading="lazy";
@@ -313,9 +401,20 @@ function accueil(){
   }));
   montrer("accueil");
 }
-$("quitter").onclick=$("changer").onclick=$("attenteRetour").onclick=accueil;
+$("quitter").onclick=$("changer").onclick=$("attenteRetour").onclick=$("refuser").onclick=accueil;
 addEventListener("keydown",e=>{ if(partie?.ouverte && !e.repeat && "1234".includes(e.key)) partie.boutons[e.key-1]?.click(); });
-accueil();
+addEventListener("hashchange",()=>{ if(location.hash) ouvrir(); });
+
+// ---------- Installation sur téléphone ----------
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+let invite=null;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); invite=e; $("installer").hidden=false; });
+addEventListener("appinstalled",()=>{ $("installer").hidden=true; });
+$("installer").onclick=async()=>{ if(!invite) return; const i=invite; invite=null; $("installer").hidden=true; i.prompt(); };
+const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+$("aideIphone").hidden=!iphone||navigator.standalone===true||matchMedia("(display-mode:standalone)").matches;
+
+ouvrir();
 </script>
 </body>
 </html>
