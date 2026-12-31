@@ -29,8 +29,8 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 #menu,#styles,#accueil,#annees{max-width:1080px;margin:auto;padding:40px 20px 60px}
 #menu h1,#styles h1,#accueil h1,#annees h1{font-size:clamp(2.4rem,8vw,5rem)}
 #accueil>p,#annees>p{margin:14px 0 32px;max-width:52ch;color:var(--doux);font-size:1.1rem}
-#artistes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.artiste{background:var(--nuit);border-radius:14px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
+#artistes,#ailleurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.artiste{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--nuit);border-radius:14px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
 .artiste:hover{transform:translateY(-4px)}
 .artiste:hover .nom{color:var(--jaune)}
 .artiste img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--nuit)}
@@ -106,6 +106,9 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 .style small{color:var(--doux);font-size:.875rem;white-space:nowrap}
 #recherche{width:100%;max-width:420px;font:inherit;font-size:1.05rem;padding:14px 16px;border:0;border-radius:12px;margin:-8px 0 24px;color:var(--encre);background:var(--blanc)}
 #accueil>#aucun{margin:0}
+#titreAilleurs{margin:32px 0 14px;font-size:1.3rem}
+#artistes.vide+#titreAilleurs{margin-top:0}
+#chercher{display:block;width:100%;max-width:420px;padding:14px 16px;margin:20px 0 24px;border-radius:12px;text-align:left;font-size:1.05rem;color:#555a80;background:var(--blanc)}
 #listeAnnees{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 #listeAnnees button{background:var(--blanc);color:var(--encre);border-radius:14px;padding:24px 0;font:900 1.9rem var(--titre)}
 #listeAnnees button:hover{background:var(--jaune)}
@@ -142,7 +145,7 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 #etatDefi{color:var(--jaune);margin:-14px 0 20px}
 #attente{min-height:80vh;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:20px}
 footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px}
-@media(max-width:420px){#artistes{grid-template-columns:1fr 1fr}#chrono{width:100px;height:100px}#chrono span{width:78px;height:78px;font-size:2.1rem}}
+@media(max-width:420px){#artistes,#ailleurs{grid-template-columns:1fr 1fr}#chrono{width:100px;height:100px}#chrono span{width:78px;height:78px;font-size:2.1rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -194,6 +197,7 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
   <section id="styles" hidden>
     <button class="lien versMenu">All games</button>
     <h1>What do you listen to?</h1>
+    <button id="chercher">Search for any artist</button>
     <div id="listeStyles"></div>
   </section>
 
@@ -201,9 +205,11 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
     <button class="lien" id="versStyles">Genres</button>
     <h1 id="nomStyle"></h1>
     <p>Pick an artist. You hear a clip and get 4 answers. The faster you answer, the more points you score.</p>
-    <input id="recherche" type="search" placeholder="Search for an artist" aria-label="Search for an artist" autocomplete="off" hidden>
+    <input id="recherche" type="search" placeholder="Search for any artist" aria-label="Search for any artist" autocomplete="off">
     <div id="artistes"></div>
-    <p id="aucun" hidden>No artist found. Try another name.</p>
+    <h2 id="titreAilleurs" hidden>More on Deezer</h2>
+    <div id="ailleurs"></div>
+    <p id="aucun" role="status" hidden></p>
   </section>
 
   <section id="defi" class="colonne" hidden>
@@ -413,8 +419,8 @@ function lienDefi(p){
 function lireDefi(){
   const m=location.hash.match(/^#defi=(\d+)\.(\d{1,5})\.([0-3]{1,20})\.([0-9a-z-]+)$/);
   if(!m) return null;
-  const artiste=ARTISTES.find(a=>a[0]===+m[1]), ids=m[4].split("-").map(x=>parseInt(x,36));
-  if(!artiste || ids.length!==m[3].length*4 || !ids.every(Number.isSafeInteger)) return null;
+  const artiste=ARTISTES.find(a=>a[0]===+m[1])||[+m[1]], ids=m[4].split("-").map(x=>parseInt(x,36));
+  if(ids.length!==m[3].length*4 || !ids.every(Number.isSafeInteger)) return null;
   return {artiste, score:+m[2], bonnes:[...m[3]].map(Number), ids};
 }
 
@@ -467,7 +473,7 @@ async function lancer(artiste,defi=null){
     if(defi && !p.questions.length) throw new Error("défi illisible");
   }catch(e){
     if(partie!==p) return;
-    $("attenteTexte").textContent="The songs couldn't be loaded. Check your connection or ad blocker, then try again.";
+    $("attenteTexte").textContent=p.titres?.length<4?`There aren't enough songs by ${nom} to play. Try another artist.`:"The songs couldn't be loaded. Check your connection or ad blocker, then try again.";
     $("attenteRetour").hidden=false; return;
   }
   if(partie!==p) return;
@@ -594,13 +600,22 @@ function terminer(p){
   montrer("fin");
 }
 
-function ouvrir(){
-  const d=lireDefi();
+async function ouvrir(){
+  const d=lireDefi(), lien=location.hash;
   if(!d) return menu();
   arreter();
+  if(!d.artiste[1]){   // artiste trouvé par la recherche : on demande son nom à Deezer
+    $("attenteTexte").textContent="Loading the challenge…";
+    $("attenteRetour").hidden=false; $("attenteRetour").onclick=()=>{ oublierDefi(); menu(); };
+    montrer("attente");
+    const a=await deezer(`artist/${d.artiste[0]}`).catch(()=>null);
+    if(location.hash!==lien || $("attente").hidden) return;
+    if(!a){ $("attenteTexte").textContent="This challenge couldn't be loaded. Check your connection and the link, then try again."; return; }
+    d.artiste=enArtiste(a);
+  }
   $("defiTitre").textContent=`You've been challenged on ${d.artiste[1]}`;
   $("defiScore").textContent=`${nb(d.score)} pts`;
-  style=STYLES.find(s=>s[1].some(a=>a[0]===d.artiste[0]));
+  style=STYLES.find(s=>s[1].some(a=>a[0]===d.artiste[0]))||STYLES.at(-1);
   $("relever").onclick=()=>lancer(d.artiste,d);
   montrer("defi");
 }
@@ -629,26 +644,52 @@ function pageStyles(){
   montrer("styles");
 }
 
+const enArtiste = a => [a.id,a.name,a.picture_medium?.match(/\/artist\/([0-9a-f]{32})\//)?.[1]];
+
+function carteArtiste(a){
+  const r=memoire.lire(a[0]), b=el("button","artiste");
+  b.append(photo(a),el("span","nom",a[1]),el("span","record",r?`Best ${nb(r)} pts`:"Not played yet"));
+  b.onclick=()=>lancer(a); return b;
+}
+
 function accueil(){
   arreter();
   oublierDefi();
   const [nom,artistes]=style;
   $("nomStyle").textContent=nom==="All"?"All artists":nom;
-  $("recherche").hidden=artistes.length<=40; $("recherche").value=""; $("aucun").hidden=true;
-  $("artistes").replaceChildren(...artistes.map(a=>{
-    const r=memoire.lire(a[0]), b=el("button","artiste");
-    b.append(photo(a),el("span","nom",a[1]),el("span","record",r?`Best ${nb(r)} pts`:"Not played yet"));
-    b.onclick=()=>lancer(a); return b;
-  }));
+  $("recherche").value=""; $("artistes").replaceChildren(...artistes.map(carteArtiste)); chercher();
   montrer("accueil");
 }
 $("quitter").onclick=$("changer").onclick=accueil;
 $("refuser").onclick=$("versStyles").onclick=pageStyles;
-$("recherche").oninput=()=>{
-  const q=simplifier($("recherche").value); let vus=0;
-  [...$("artistes").children].forEach((b,i)=>{ b.hidden=!simplifier(style[1][i][1]).includes(q); if(!b.hidden) vus++; });
-  $("aucun").hidden=vus>0;
-};
+$("chercher").onclick=()=>{ style=STYLES.at(-1); accueil(); $("recherche").focus(); };
+
+// Filtre la liste affichée tout de suite, puis complète avec le catalogue Deezer
+let recherche = 0, attenteRecherche;
+function chercher(){
+  const texte=$("recherche").value.trim(), q=simplifier(texte), n=++recherche, affiches=new Set();
+  clearTimeout(attenteRecherche);
+  [...$("artistes").children].forEach((b,i)=>{
+    const a=style[1][i]; b.hidden=!!texte && !(q && simplifier(a[1]).includes(q)); if(!b.hidden) affiches.add(a[0]);
+  });
+  $("artistes").classList.toggle("vide",!affiches.size);
+  $("ailleurs").replaceChildren(); $("titreAilleurs").hidden=true;
+  const dire=t=>{ $("aucun").textContent=t; $("aucun").hidden=!t; };
+  if(texte.length<2) return dire(affiches.size?"":"Keep typing to search Deezer.");
+  dire(affiches.size?"":"Searching…");
+  attenteRecherche=setTimeout(async()=>{
+    let data;
+    try{ ({data}=await deezer(`search/artist?limit=25&q=${encodeURIComponent(texte)}`)); }
+    catch{ if(n===recherche) dire("The Deezer search isn't responding. Try again in a moment."); return; }
+    if(n!==recherche) return;
+    // Sous 100 fans, ce sont surtout des doublons et des profils vides
+    const autres=data.filter(a=>a.nb_fan>=100 && !affiches.has(a.id));
+    $("ailleurs").replaceChildren(...autres.map(a=>carteArtiste(enArtiste(a))));
+    $("titreAilleurs").hidden=!autres.length;
+    dire(affiches.size||autres.length?"":"No artist found. Try another name.");
+  },350);
+}
+$("recherche").oninput=chercher;
 addEventListener("keydown",e=>{ if(partie?.ouverte && !e.repeat && "1234".includes(e.key)) partie.boutons[e.key-1]?.click(); });
 addEventListener("hashchange",()=>{ if(location.hash) ouvrir(); });
 
