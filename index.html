@@ -136,7 +136,7 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
     <h1>À quoi on joue ?</h1>
     <div id="jeux">
       <button class="carte" id="versQuiz"><span class="grand">10 s</span><strong>Blind test rap FR</strong><span class="texte">Choisis un artiste et trouve le titre avant la fin du chrono.</span></button>
-      <button class="carte claire" id="versHymne"><span class="grand">N° 1</span><strong>L'hymne de l'année</strong><span class="texte">Écoutez les 10 tubes d'une année, puis votez entre potes.</span></button>
+      <button class="carte claire" id="versHymne"><span class="grand">N° 1</span><strong>L'hymne de l'année</strong><span class="texte">Écoutez 10 tubes d'une année tirés au hasard, puis votez entre potes.</span></button>
     </div>
     <button class="action" id="installer" hidden>Installer l'app</button>
     <p id="aideIphone" hidden>Pour l'installer sur iPhone : touche Partager, puis « Sur l'écran d'accueil ».</p>
@@ -145,10 +145,10 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
   <section id="annees" hidden>
     <button class="lien versMenu">Retour aux jeux</button>
     <h1>Quel est l'hymne de l'année ?</h1>
-    <p>Vous écoutez 5 secondes de chacun des 10 plus gros sons en France, puis chacun vote en secret en se passant le téléphone.</p>
+    <p>10 sons sont tirés au hasard dans le top 50 de l'année en France. Vous écoutez 5 secondes de chacun, puis chacun vote en secret en se passant le téléphone.</p>
     <div id="joueurs"><span>Joueurs</span><button id="moins" aria-label="Un joueur de moins">−</button><output id="nbJoueurs"></output><button id="plus" aria-label="Un joueur de plus">+</button></div>
     <div id="listeAnnees"></div>
-    <p class="source">Classements annuels du SNEP de 2016 à 2025. Pour 2026, top Spotify France.</p>
+    <p class="source">Classements annuels du SNEP de 2016 à 2024, SNEP et Deezer pour 2025, Deezer France pour 2026.</p>
   </section>
 
   <section id="ecoute" class="colonne" hidden>
@@ -171,7 +171,7 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
     <h2 id="sacreTitre"></h2>
     <img id="sacreImage" alt="">
     <p id="sacreNom"></p>
-    <div class="boutons"><button class="action" id="departager" hidden>Départager</button><button class="action" id="autreAnnee">Autre année</button><button class="action second versMenu">Retour aux jeux</button></div>
+    <div class="boutons"><button class="action" id="departager" hidden>Départager</button><button class="action" id="rejouerAnnee"></button><button class="action second" id="autreAnnee">Autre année</button><button class="action second versMenu">Retour aux jeux</button></div>
     <ol id="classement"></ol>
   </section>
 
@@ -237,20 +237,22 @@ const ARTISTES = [
 ];
 
 const EXTRAIT = 5;           // secondes par son dans « L'hymne de l'année »
-// Les 10 plus gros titres de chaque année en France, dans l'ordre : [identifiant Deezer, titre, artiste]
+const NB_SONS = 10;          // sons tirés au hasard à chaque partie
+// Les 50 titres les plus écoutés en France chaque année, dans l'ordre (identifiants Deezer)
 const TUBES = {
-  2016:[[118986142,"Cheap Thrills","Sia feat. Sean Paul"],[124603270,"One Dance","Drake feat. Wizkid & Kyla"],[135373112,"This Girl","Kungs vs Cookin' on 3 Burners"],[140295501,"Faded","Alan Walker"],[99976952,"Stressed Out","Twenty One Pilots"],[114811546,"Hymn For The Weekend","Coldplay"],[124550860,"I Took A Pill In Ibiza","Mike Posner"],[118190298,"Work","Rihanna feat. Drake"],[124237488,"Can't Stop the Feeling!","Justin Timberlake"],[1278600282,"Don't Be So Shy","Imany"]],
-  2017:[[139470659,"Shape Of You","Ed Sheeran"],[623698142,"Despacito","Luis Fonsi feat. Daddy Yankee"],[408868832,"Réseaux","Niska"],[354918041,"Macarena","Damso"],[135203382,"Chocolat","Lartiste feat. Awa Imani"],[416053412,"Mwaka Moon","Kalash feat. Damso"],[140869461,"Human","Rag'n'Bone Man"],[142337683,"Mask Off","Future"],[124262674,"Sunset Lover","Petit Biscuit"],[382428781,"Unforgettable","French Montana feat. Swae Lee"]],
-  2018:[[450365092,"Mafiosa","Lartiste feat. Caroliina"],[469896122,"La même","GIMS & Vianney"],[4336138922,"Désaccordé","Vald"],[576851222,"Djadja","Aya Nakamura"],[429975012,"Bob Marley","Dadju"],[533609232,"God's Plan","Drake"],[529239981,"Ramenez la coupe à la maison","Vegedream"],[482990352,"One Kiss","Calvin Harris & Dua Lipa"],[447098092,"Havana","Camila Cabello feat. Young Thug"],[791449262,"X","Nicky Jam & J Balvin"]],
-  2019:[[699056262,"Old Town Road","Lil Nas X"],[653159322,"Au DD","PNL"],[546875572,"Balance ton quoi","Angèle"],[658757872,"Médicament","Niska feat. Booba"],[652380252,"Maman ne le sait pas","Ninho feat. Niska"],[576851252,"Pookie","Aya Nakamura"],[739870792,"Dance Monkey","Tones and I"],[652380172,"La vie qu'on mène","Ninho"],[583177742,"Trop beau","Lomepal"],[652380182,"Goutte d'eau","Ninho"]],
-  2020:[[1049999812,"Bande organisée","Jul, SCH, Naps, Kofs, Elams, Solda, Houari & Soso Maness"],[908604612,"Blinding Lights","The Weeknd"],[3713170282,"Angela","Hatik"],[739870792,"Dance Monkey","Tones and I"],[898651802,"Lettre à une femme","Ninho"],[811117432,"Ne reviens pas","Gradur feat. Heuss l'Enfoiré"],[943928002,"Djomb","Bosh"],[770293952,"Roses","SAINt JHN"],[853219452,"Blanche","Maes feat. Booba"],[834605542,"Distant","Maes feat. Ninho"]],
-  2021:[[1253711502,"La kiffance","Naps"],[1374440512,"Petrouchka","Soso Maness feat. PLK"],[1400849492,"TDB","OBOY"],[1049999812,"Bande organisée","Jul, SCH, Naps, Kofs, Elams, Solda, Houari & Soso Maness"],[1283264142,"Montero (Call Me By Your Name)","Lil Nas X"],[908604632,"Save Your Tears","The Weeknd"],[1252158952,"Le temps","Tayc"],[1120361182,"Fever","Dua Lipa"],[1285255082,"La seleçao","Alonzo"],[1263170812,"Mona Lisa","Booba"]],
-  2022:[[1738308487,"Tout va bien","Alonzo feat. Ninho & Naps"],[1873297197,"Calm Down","Rema"],[1572268722,"Jefe","Ninho"],[1662709912,"Suavemente","Soolking"],[1798370057,"DIE","Gazo"],[4305090982,"Filtré","Timal feat. Gazo"],[1570993672,"Clic clic pan pan","Yanns"],[1703487577,"As It Was","Harry Styles"],[1797023467,"Fade Up","Zeg P feat. Hamza & SCH"],[1572268732,"VVS","Ninho"]],
-  2023:[[2105158337,"Flowers","Miley Cyrus"],[2081099277,"Bolide allemand","SDM"],[1759430967,"Meuda","Tiakola"],[2097303087,"Jolie","Gaulois feat. Ninho"],[1873297197,"Calm Down","Rema"],[2527530731,"Petit génie","Jungeli"],[2298100035,"Saiyan","Heuss l'Enfoiré & Gazo"],[2352206125,"Casanova","Soolking"],[1881003417,"Rush","Ayra Starr"],[2081099267,"Mr. Ocho","SDM"]],
-  2024:[[2781673612,"Spider","GIMS & Dystinct"],[2527530731,"Petit génie","Jungeli"],[2767945501,"Imagine","Carbonne"],[2610711672,"Beautiful Things","Benson Boone"],[2892756462,"Sois pas timide","GIMS"],[2642921822,"Ceux qu'on était","Pierre Garnier"],[2654111972,"Dolce Camara","Booba"],[2638201552,"Gata Only","FloyyMenor & Cris MJ"],[2643618032,"The Sound of Silence (CYRIL Remix)","Disturbed"],[2570360062,"I love you","Dadju & Tayc"]],
-  2025:[[3045169941,"Ciel","GIMS"],[3242688291,"Ninao","GIMS"],[3484365861,"Parisienne","GIMS"],[2424911405,"Feel Good","Charlotte Cardin"],[3278913111,"Soleil bleu","Bleu Soleil & Luiza"],[2892756462,"Sois pas timide","GIMS"],[3250035161,"Mood","Keblack"],[3050380851,"APT.","ROSÉ & Bruno Mars"],[3015707071,"Cartier Santos","SDM"],[3330178491,"KYKY2BONDY","Hamza"]],
-  2026:[[3558373981,"melodrama","Disiz & Theodora"],[3579710801,"LOVE YOU","Nono La Grinta"],[3862146511,"Pocahontas","PLK"],[3602108062,"MON BÉBÉ","RnBoi"],[4293661332,"Pilé","Mauvais Djo"],[3809346722,"B.M.S (by my side)","Rambo Goyard"],[3995047821,"Sexy Nana","Aya Nakamura & La Rvfleuze"],[3940103361,"Pineapple","Leto"],[4242078572,"Maladie","Mauvais Djo"],[3921078891,"RENÉ CAOVILLA","Gambi"]]
+  2016:[118986142,124603270,135373112,140295501,99976952,114811546,124550860,118190298,124237488,1278600282,2941252561,112662368,569166552,4158065722,120026876,122440564,123883254,109176400,121239412,114395812,129632340,106095102,132434634,125089724,112662366,124433692,131341754,129632290,99976954,144389048,119302924,125513414,114396428,132123604,123103236,1074847932,113876568,122450802,114438276,126884459,110663020,1114732052,128817967,125890431,112076884,121258078,117734474,136806224,133165774,112736694],
+  2017:[139470659,623698142,408868832,354918041,135203382,416053412,140869461,142337683,124262674,382428781,136802580,136889434,354918011,132123626,377447721,612486382,349385251,142328215,134527024,1062463482,408868872,137728875,140761589,136127850,374051471,142750222,135949706,859649712,142706538,528330441,429974992,132123630,375689861,376989861,595112162,142986206,377343391,131343028,364957401,133165774,134862996,447098092,140869465,491446942,139874527,354917991,144393668,408868882,145501426,137260110],
+  2018:[450365092,469896122,4336138922,576851222,429975012,533609232,529239981,482990352,447098092,791449262,429974992,142986206,453659122,426047942,139470659,481510342,522622402,2937703911,416053412,450365142,411109542,475838972,453205342,576851242,367550531,511062592,472992602,571858272,429975082,473784012,516941982,472992592,423222622,438850292,431467462,491446942,511840232,475838912,562148732,3238336151,479801712,447942232,429975052,528587951,497415082,427935102,453659072,463794542,408868832,481510382],
+  2019:[699056262,653159322,546875572,658757872,652380252,576851252,739870792,652380172,583177742,652380182,687546992,561856742,546875592,621314462,716383902,528929701,619949882,698905582,655095912,767332792,652380292,629899842,698747332,724274582,4184553182,576963472,727056322,667799802,700948842,583177702,678017492,561856792,698747302,572770982,621314502,811117432,613087512,621314432,1077837262,582143242,504313072,701987322,651543162,614756502,716383912,662678392,616963582,709488522,820200292,615570352],
+  2020:[1049999812,908604612,3713170282,739870792,898651802,811117432,943928002,770293952,853219452,834605542,993593402,853219522,881053122,869941882,828076942,1015793062,796342592,1137703342,727604702,1075597032,708907602,1067438912,3713169392,825986992,926691372,652380172,932661672,781478122,921104532,850613442,955473352,898651712,986429812,813145982,1094348762,1124841652,910945342,798382542,986939372,797228462,1112757032,831917182,994778332,796825132,4305112092,767332792,1421190662,886766742,986869352,3266152531],
+  2021:[1253711502,1374440512,1400849492,1049999812,1283264142,908604632,1252158952,1120361182,1285255082,1263170812,752155092,1230140212,1404533132,1409072752,908604612,1273087792,1425844092,1285889282,1174144532,1124841682,132201196,1121707472,990604232,1372169352,1278323272,1439691952,1280165222,1121925562,1426733642,1122450992,1290888832,1411181832,1034257422,2717935992,4005760691,739870792,1015793062,1117471872,437046332,3016190651,1390738122,1324559462,1179773622,652380172,1137683972,1382728252,1359861952,1086722842,994778332,1298524752],
+  2022:[1738308487,1873297197,1572268722,1662709912,1798370057,4305090982,1570993672,1703487577,1797023467,1572268732,1685337397,1763398007,1503613682,1578183982,1437070342,1253711502,1573406562,1565211322,1544258312,1771040717,1666673152,1674442347,1457025872,752155092,4305092072,1411181832,1535046792,1792923807,1544258382,1759430977,1040154662,65723649,1674114577,1400849492,1529509452,1578241332,1742492627,1798369997,1543866902,1832912477,1432930542,1049999812,1764283667,652380172,1572268772,908604632,1652258222,845927962,1425844092,1536650952],
+  2023:[2105158337,2081099277,1759430967,2097303087,1873297197,2527530731,2298100035,2352206125,1881003417,2081099267,2005008037,1798370057,65723649,2150767297,1998772137,2104287777,1874467717,1953253637,2047662477,2252173537,2166864777,1798370097,1703487577,2222984647,1888293897,1940385147,3231101771,2036448917,2194930657,2276689487,2440390415,2222984667,1951821737,2201123807,2056963067,1764283667,1841999507,2200304467,652380172,2124174027,2127477137,2004920127,2607111392,1586442032,3553677471,2087692547,2178180077,1738308487,1890679137,1850878587],
+  2024:[2781673612,2527530731,2767945501,2610711672,2892756462,2642921822,2654111972,2638201552,2643618032,2570360062,2319265555,2761144981,2561982012,2651394872,2639806832,2441974865,2201123807,2352206125,2743578151,2440390415,2758387541,3015707071,2605419612,2081099277,2659306652,2206500507,2872998762,2778994151,2530801451,2525537871,1682630947,2635800852,2884049982,2459444615,2620778722,2630604042,2537448451,2658723742,2706736172,2661514912,65723649,2610444912,3015707051,2801558052,2843869922,2570053522,2608092842,682065132,2846025562,2715243342],
+  2025:[3045169941,3242688291,3484365861,2424911405,3278913111,2892756462,3250035161,3050380851,3015707071,3330178491,3102004051,2815968782,3171003131,3210709941,2947516331,3039610501,2781673612,3340153351,3262675101,3230221521,3413706011,2654111972,3294048841,3230517051,3091791111,3045428971,701987352,3401257811,2801558052,3379324251,2527530731,3058139731,2846442802,3314018771,2872998762,3015707051,3058173431,3098100311,2610711672,2325523305,3198428431,3330198511,3047560351,3005445881,2754899851,2843641482,3150471661,3303979891,3301821051,3089911851],
+  2026:[3558373981,3171002981,3889748961,3809346722,3862146511,3995047821,3602108062,3758716202,3940103361,4015341011,3171003131,3579710801,3484365861,3548216281,3732618262,3720526402,3579685431,3818963601,3278913111,3835893541,3591983602,3380338381,3763842212,3401257811,3629572332,1899060227,3842413311,410780162,3469521671,3757199932,3650665212,3979633611,3921078891,564326662,3935276381,3814069442,3294048841,3674551372,4603408,3827212511,4293661332,3412611901,3651885972,3848530521,3788949412,3412534581,3060824431,3899366131,2424911405,3837291721]
 };
+const RANGS_CONNUS = {2025:10}; // en 2025, seul le top 10 officiel est connu, la suite vient de Deezer
 
 // ---------- Outils ----------
 const $ = id => document.getElementById(id);
@@ -522,22 +524,56 @@ function pageAnnees(){
 }
 const changerJoueurs = n => { nbJoueurs+=n; $("nbJoueurs").textContent=nbJoueurs; $("moins").disabled=nbJoueurs<=1; $("plus").disabled=nbJoueurs>=20; };
 
+// Les sons pas encore entendus passent d'abord. Quand le top 50 est épuisé, on recommence un tour.
+const dejaJoues={};
+function lireJoues(annee){
+  if(!dejaJoues[annee]){
+    let l=[]; try{ l=JSON.parse(localStorage.getItem("hymne-"+annee))||[]; }catch{}
+    dejaJoues[annee]=Array.isArray(l)?l:[];
+  }
+  return dejaJoues[annee];
+}
+function tirage(annee){
+  const joues=new Set(lireJoues(annee)), neufs=TUBES[annee].filter(id=>!joues.has(id));
+  return {file:[...melange(neufs),...melange(TUBES[annee].filter(id=>joues.has(id)))], neufs:neufs.length};
+}
+function retenir(annee,ids,neufs){
+  dejaJoues[annee]=neufs<=NB_SONS?ids:[...lireJoues(annee),...ids];
+  try{ localStorage.setItem("hymne-"+annee,JSON.stringify(dejaJoues[annee])); }catch{}
+}
+
+async function chargerTube(annee,id){
+  try{
+    const t=await deezer(`track/${id}`);
+    if(!t.preview) return null;
+    const noms=[...new Set((t.contributors||[t.artist]).map(c=>c.name))], rang=TUBES[annee].indexOf(id)+1;
+    return {id, nom:t.title_short.replace(/\s*\((feat|with|from)\b.*$/i,""), son:t.preview, image:t.album.cover_big, rang,
+      place:rang<=(RANGS_CONNUS[annee]||Infinity)?`n° ${rang} en ${annee}`:`top 50 de ${annee}`,
+      artiste:noms.length>4?`${noms.slice(0,3).join(", ")} et ${noms.length-3} autres`:noms.join(", ")};
+  }catch{ return null; }
+}
+
 async function lancerHymne(annee){
   debloquerSon();
   partie=null;
   const h=hymne={annee, joueurs:nbJoueurs, lecture:0};
-  $("attenteTexte").textContent=`On prépare les tubes de ${annee}…`;
+  $("attenteTexte").textContent=`On tire 10 tubes de ${annee}…`;
   $("attenteRetour").hidden=true; $("attenteRetour").onclick=pageAnnees;
   montrer("attente");
-  const sons=await Promise.all(TUBES[annee].map(async([id,nom,artiste],i)=>{
-    try{ const t=await deezer(`track/${id}`); return t.preview?{id,nom,artiste,rang:i+1,son:t.preview,image:t.album.cover_big}:null; }catch{ return null; }
-  }));
+  const {file,neufs}=tirage(annee), sons=[];
+  // Si un extrait manque, on complète avec les suivants de la file
+  while(sons.length<NB_SONS && file.length && hymne===h){
+    const lot=await Promise.all(file.splice(0,NB_SONS-sons.length).map(id=>chargerTube(annee,id)));
+    if(lot.every(s=>!s)) break;
+    sons.push(...lot.filter(Boolean));
+  }
   if(hymne!==h) return;
-  h.sons=melange(sons.filter(Boolean));   // ordre mélangé, pour ne pas influencer le vote
+  h.sons=sons;   // déjà dans un ordre mélangé, pour ne pas influencer le vote
   if(h.sons.length<2){
     $("attenteTexte").textContent="Impossible de charger les sons. Vérifie ta connexion ou ton bloqueur de pub, puis réessaie.";
     $("attenteRetour").hidden=false; return;
   }
+  retenir(annee,h.sons.map(s=>s.id),neufs);
   h.sons.forEach(s=>{ new Image().src=s.image; });
   $("ecouteAnnee").textContent=$("voteAnnee").textContent=annee;
   montrer("ecoute"); presenter(h,0);
@@ -621,9 +657,11 @@ function sacrer(h){
   $("sacreNom").replaceChildren(...(egalite?[`${gagnants.length} sons ont ${pluriel(haut)} chacun.`]:[el("strong","",ordre[0].nom),` de ${ordre[0].artiste}`]));
   $("departager").hidden=!egalite;
   $("departager").onclick=()=>{ h.candidats=gagnants; h.votes=new Map(); voter(h,1); };
-  $("autreAnnee").className=egalite?"action second":"action";
+  $("rejouerAnnee").className=egalite?"action second":"action";
+  $("rejouerAnnee").textContent=`Rejouer ${h.annee}`;
+  $("rejouerAnnee").onclick=()=>lancerHymne(h.annee);
   $("classement").replaceChildren(...ordre.map(s=>{
-    const li=el("li"), t=el("span","",s.nom); t.append(el("small","",`${s.artiste}, n° ${s.rang} en France cette année-là`));
+    const li=el("li"), t=el("span","",s.nom); t.append(el("small","",`${s.artiste} (${s.place})`));
     li.append(pochette(s.image),t,el("b","",pluriel(voix(s)))); return li;
   }));
   montrer("sacre");
