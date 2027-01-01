@@ -93,10 +93,12 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 .carte{display:block;padding:0;text-align:left;border-radius:20px;overflow:hidden;background:var(--jaune);color:var(--encre);transition:transform .15s}
 .carte:hover{transform:translateY(-4px)}
 .carte.claire{background:var(--blanc)}
-#versJour{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:20px 22px;background:var(--rouge);color:var(--blanc)}
-#versJour .date{flex:none;width:96px;border-radius:14px;overflow:hidden;background:var(--blanc);color:var(--encre);text-align:center;font:900 3rem/1.35 var(--titre)}
-#versJour .date small{display:block;padding:5px 0;background:var(--nuit);color:var(--blanc);font:800 .95rem/1.2 "Segoe UI",system-ui,sans-serif}
-#versJour .legende{padding:0}
+.jour{display:flex;align-items:center;gap:22px;padding:20px 22px;background:var(--rouge);color:var(--blanc)}
+.jour .date{flex:none;width:96px;border-radius:14px;overflow:hidden;background:var(--blanc);color:var(--encre);text-align:center;font:900 3rem/1.35 var(--titre)}
+.jour .date small{display:block;padding:5px 0;background:var(--nuit);color:var(--blanc);font:800 .95rem/1.2 "Segoe UI",system-ui,sans-serif}
+.jour .legende{padding:0}
+.jour.rap{background:var(--nuit)}
+.jour.rap .date small{background:var(--rouge)}
 #choix small,#recap small{display:block;font-size:.875rem;font-weight:500;opacity:.75}
 .mosaique{display:grid;grid-template-columns:repeat(3,1fr);background:var(--nuit)}
 .mosaique img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
@@ -180,7 +182,8 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
   <section id="menu">
     <h1>What are we playing?</h1>
     <div id="jeux">
-      <button class="carte" id="versJour"><span class="date"><small id="jourMois"></small><span id="jourNumero"></span></span><span class="legende"><strong>Daily challenge</strong><span id="jourEtat"></span></span></button>
+      <button class="carte jour" id="versJour"></button>
+      <button class="carte jour rap" id="versJourRap"></button>
       <button class="carte" id="versQuiz"><span class="mosaique"></span><span class="legende"><strong>Guess the song</strong><span>You have 10 seconds</span></span></button>
       <button class="carte claire" id="versHymne"><span class="mosaique"></span><span class="legende"><strong>Anthem of the year</strong><span>Vote with your friends</span></span></button>
     </div>
@@ -274,8 +277,6 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
   </section>
 </main>
 <footer>Clips and artwork provided by Deezer</footer>
-
-<script src="sons.js"></script>
 <script>
 // ---------- Réglages ----------
 const NB_QUESTIONS = 10;
@@ -698,7 +699,7 @@ function arreter(){ partie=null; hymne=null; audio.pause(); audio.onplaying=audi
 
 function terminer(p){
   arreter();
-  if(p.jour) return finJour(p.jour);
+  if(p.jour) return finJour(p.defiJour,p.jour);
   $("rejouer").hidden=false; $("aimer").hidden=!!p.artiste[3]; $("defier").textContent="Challenge a friend";
   $("changer").textContent=p.artiste[3]?(p.artiste[3].perso?"Edit my mix":"See the artists"):"Change artist"; $("changer").onclick=accueil;
   const [id,nom]=p.artiste, bons=p.resultats.filter(r=>r.points).length, ancien=memoire.lire(id);
@@ -722,62 +723,102 @@ function terminer(p){
   montrer("fin");
 }
 
-// ---------- Défi du jour ----------
-// La date choisit les questions : aucun serveur, et le même tirage pour tout le monde.
+// ---------- Défis du jour ----------
+// Les sons viennent des playlists officielles de Deezer, mises à jour en continu. Il n'y a pas de serveur :
+// la date et l'identifiant de chaque son décident du tirage. Si une playlist change dans la journée,
+// seuls les sons entrés ou sortis peuvent changer, les autres joueurs gardent presque le même défi.
+const DEFIS_JOUR = {
+  monde:{nom:"Daily challenge", partage:"Blindz", carte:"versJour", info:"10 songs from today's world top 100",
+    playlists:[3155776842], cycle:10},   // Top Worldwide
+  rap:{nom:"Daily French rap", partage:"Blindz French rap", carte:"versJourRap", info:"10 of the biggest French rap songs right now",
+    playlists:[3272614282,1071669561,15856105481,9563400362], cycle:10},   // Rapstars, Actu Rap, 2026 Rap Français, Rapstars années 2020
+};
+const MAX_JOUR = 100, RESERVE_JOUR = 3, MEME_ARTISTE = 2;
 const numeroJour = (d=new Date()) => Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5;
 const dateJour = (n,options) => new Date(n*864e5).toLocaleDateString("en-US",{timeZone:"UTC",...options});
-const sonJour = ([id,nom,artiste,code]) => ({id,nom,artiste,image:`https://cdn-images.dzcdn.net/images/cover/${code}/250x250-000000-80-0-0.jpg`});
 
 function hasard(graine){   // suite de nombres identique sur tous les appareils (mulberry32)
   return ()=>{ graine=graine+0x6D2B79F5|0; let t=Math.imul(graine^graine>>>15,1|graine); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
 }
-const tirageJour = (n,decalage=0) => Array.from({length:NB_QUESTIONS},(_,k)=>SONS_JOUR[(n*NB_QUESTIONS+decalage+k)%SONS_JOUR.length]);
+const melangeur = (...nombres) => nombres.reduce((g,x)=>hasard((g*4294967296^x)|0)(),0);   // un nombre entre 0 et 1, toujours le même
 
-// La bonne réponse et 3 autres tubes de la même année, toujours dans le même ordre
-function questionJour(n,son){
-  const h=hasard(n*7919+son[0]), pris=new Set(tirageJour(n).map(s=>s[0]));
-  const autres=SONS_JOUR.filter(s=>s[4]===son[4] && s[0]!==son[0] && !pris.has(s[0])), q=sonJour(son), options=[];
-  while(options.length<3) options.push(sonJour(autres.splice(Math.floor(h()*autres.length),1)[0]));
-  options.splice(Math.floor(h()*4),0,q); q.options=options; return q;
+// Les 100 titres les plus populaires des playlists du défi
+async function sonsJour(defi){
+  const listes=await Promise.all(defi.playlists.map(async id=>{
+    for(let essai=0;;essai++){
+      try{ return (await deezer(`playlist/${id}/tracks?limit=100`)).data; }
+      catch(e){ if(/no data/i.test(e.message)) return []; if(essai) throw e; await new Promise(ok=>setTimeout(ok,1200)); }
+    }
+  }));
+  const vus=new Set();
+  return listes.flat().filter(t=>t.preview).sort((a,b)=>b.rank-a.rank||a.id-b.id).filter(t=>{
+    const cle=simplifier(t.title_short.replace(/[([].*$/,""))+"|"+t.artist.id;
+    return !vus.has(cle) && vus.add(cle);
+  }).slice(0,MAX_JOUR).map(t=>({...enTitre(t),artiste:t.artist.name}));
 }
 
-function lireJour(n){
+// Chaque son a son jour dans le cycle, ce qui évite de réentendre les mêmes d'un jour à l'autre.
+// S'il en manque, on complète avec ceux dont le jour est le plus loin.
+function tirageJour(defi,n,sons){
+  const {cycle}=defi, tour=Math.floor(n/cycle), parArtiste={}, choisis=[];
+  const ordre=sons.map(s=>{
+    const ecart=(Math.floor(melangeur(tour,s.id)*cycle)-n%cycle+cycle)%cycle;
+    return {s,loin:ecart?1+Math.abs(ecart-cycle/2):0,rang:melangeur(n,s.id)};
+  }).sort((a,b)=>a.loin-b.loin||a.rang-b.rang);
+  for(const {s} of ordre){
+    if(choisis.length===NB_QUESTIONS+RESERVE_JOUR) break;
+    if((parArtiste[s.artiste]=(parArtiste[s.artiste]||0)+1)<=MEME_ARTISTE) choisis.push(s);
+  }
+  if(choisis.length<NB_QUESTIONS) throw new Error("pas assez de titres");
+  return choisis.map(s=>{   // la bonne réponse et 3 autres sons qui ne sont pas des questions du jour
+    const q={...s}, autres=sons.filter(x=>!choisis.includes(x)&&simplifier(x.nom)!==simplifier(s.nom))
+      .map(x=>[melangeur(n,s.id,x.id),x]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>({...x[1]}));
+    q.options=[q,...autres].map(x=>[melangeur(n,x.id,s.id,1),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    return q;
+  });
+}
+
+// Le tirage est enregistré au début : quitter puis reprendre redonne les mêmes questions
+const joursEnCours = {};   // garde l'avancée si le navigateur refuse d'enregistrer
+function lireJour(code,n){
   try{
-    const s=JSON.parse(localStorage.getItem("jour"));
-    if(s?.n===n && Array.isArray(s.ids) && Array.isArray(s.points) && s.ids.length===s.points.length && s.points.length<=NB_QUESTIONS
-      && s.points.every(Number.isFinite) && s.ids.every(i=>SONS_JOUR.some(x=>x[0]===i))) return s;
+    const s=JSON.parse(localStorage.getItem("jour-"+code));
+    if(s?.n===n && Array.isArray(s.questions) && s.questions.length>=NB_QUESTIONS && s.questions.every(q=>q.options?.length===4&&q.options[q.bonne])
+      && Array.isArray(s.points) && s.points.length<=NB_QUESTIONS && s.points.every(Number.isFinite)) return s;
   }catch{}
-  return jourEnCours?.n===n?jourEnCours:{n,ids:[],points:[]};
+  return joursEnCours[code]?.n===n?joursEnCours[code]:{n,questions:[],points:[]};
 }
-let jourEnCours = null;   // garde l'avancée si le navigateur refuse d'enregistrer
 function sauverJour(p){
-  jourEnCours={n:p.jour, ids:p.resultats.map(r=>r.titre.id), points:p.resultats.map(r=>r.points)};
-  try{localStorage.setItem("jour",JSON.stringify(jourEnCours))}catch{}
+  const simple=({id,nom,artiste,image})=>({id,nom,artiste,image});
+  const s=joursEnCours[p.defiJour]={n:p.jour, points:p.resultats.map(r=>r.points),
+    questions:[...p.questions,...p.reserve].map(q=>({bonne:q.options.indexOf(q),options:q.options.map(simple)}))};
+  try{localStorage.setItem("jour-"+p.defiJour,JSON.stringify(s))}catch{}
 }
+const relireJour = ({bonne,options}) => { const o=options.map(x=>({...x})); o[bonne].options=o; return o[bonne]; };
 
-// Un son retiré par Deezer est remplacé par le même pour tous ; une panne de réseau, elle, arrête le chargement
-async function extraitJour(id){
+async function extraitJour(id){   // null si Deezer a retiré le son ; une panne de réseau, elle, lève une erreur
   for(let essai=0;;essai++){
     try{ return (await deezer(`track/${id}`)).preview||null; }
     catch(e){ if(/no data/i.test(e.message)) return null; if(essai) throw e; await new Promise(ok=>setTimeout(ok,1200)); }
   }
 }
 
-async function lancerJour(){
+async function lancerJour(code){
   oublierDefi();
-  const n=numeroJour(), fait=lireJour(n);
-  if(fait.points.length===NB_QUESTIONS) return finJour(n);
+  const defi=DEFIS_JOUR[code], n=numeroJour(), fait=lireJour(code,n);
+  if(fait.points.length===NB_QUESTIONS) return finJour(code,n);
   debloquerSon();
-  const p = partie = {jour:n, score:fait.points.reduce((a,b)=>a+b,0), index:fait.points.length-1, ouverte:false};
+  const p = partie = {jour:n, defiJour:code, score:fait.points.reduce((a,b)=>a+b,0), index:fait.points.length-1, ouverte:false};
   hymne=null; $("attenteRetour").onclick=menu;
   $("attenteTexte").textContent="Loading today's challenge…"; $("attenteRetour").hidden=true;
   montrer("attente");
   try{
-    const secours=tirageJour(n,Math.floor(SONS_JOUR.length/2));
-    p.questions=await Promise.all(tirageJour(n).map(async(son,k)=>{
-      if(k<fait.ids.length) return questionJour(n,SONS_JOUR.find(s=>s[0]===fait.ids[k]));
-      for(const s of [son,secours[k]]){ const extrait=await extraitJour(s[0]); if(extrait) return Object.assign(questionJour(n,s),{son:extrait}); }
-      throw new Error("aucun extrait");
+    const sons=fait.questions.length?fait.questions.map(relireJour):tirageJour(defi,n,await sonsJour(defi));
+    p.questions=sons.slice(0,NB_QUESTIONS); p.reserve=sons.slice(NB_QUESTIONS);
+    await Promise.all(p.questions.map(async(q,k)=>{   // reprise : les liens des extraits ont expiré
+      if(k<fait.points.length) return;
+      while(q && !(q.son||=await extraitJour(q.id))) q=p.questions[k]=p.reserve.shift();
+      if(!q) throw new Error("aucun extrait");
     }));
   }catch(e){
     if(partie!==p) return;
@@ -786,7 +827,8 @@ async function lancerJour(){
   }
   if(partie!==p) return;
   p.resultats=fait.points.map((points,k)=>({titre:p.questions[k],points}));
-  $("nomArtiste").textContent="Daily challenge";
+  sauverJour(p);
+  $("nomArtiste").textContent=defi.nom;
   montrer("jeu"); suivante(p);
 }
 
@@ -800,30 +842,33 @@ async function rechargerJour(p){
   $("attenteRetour").onclick=menu; $("attenteRetour").hidden=false; montrer("attente");
 }
 
-function finJour(n){
-  const {ids,points}=lireJour(n), score=points.reduce((a,b)=>a+b,0), bons=points.filter(Boolean).length;
-  $("finArtiste").textContent=`Daily challenge, ${dateJour(n,{month:"long",day:"numeric"})}`;
+function finJour(code,n){
+  const defi=DEFIS_JOUR[code], {questions,points}=lireJour(code,n), score=points.reduce((a,b)=>a+b,0), bons=points.filter(Boolean).length;
+  $("finArtiste").textContent=`${defi.nom}, ${dateJour(n,{month:"long",day:"numeric"})}`;
   $("finScore").textContent=`${nb(score)} pts`;
   $("bilan").textContent=`${bons} out of ${points.length} correct. New songs at midnight.`;
   $("etatDefi").hidden=$("lienDefi").hidden=$("rejouer").hidden=$("aimer").hidden=true;
   $("defier").textContent="Share my result";
-  $("defier").onclick=()=>envoyer(`Blindz, ${dateJour(n,{month:"short",day:"numeric"})}\n${points.map(x=>x?"🟩":"🟥").join("")}\n${nb(score)} pts. Can you beat me?\n`,SITE);
+  $("defier").onclick=()=>envoyer(`${defi.partage}, ${dateJour(n,{month:"short",day:"numeric"})}\n${points.map(x=>x?"🟩":"🟥").join("")}\n${nb(score)} pts. Can you beat me?\n`,SITE);
   $("changer").textContent="All games"; $("changer").onclick=menu;
-  $("recap").replaceChildren(...ids.map((id,k)=>{
-    const s=sonJour(SONS_JOUR.find(x=>x[0]===id)), li=el("li"), nom=el("span","",s.nom); nom.append(el("small","",s.artiste));
-    li.append(pochette(s.image),nom,el("b",points[k]?"":"zero",points[k]?`+${nb(points[k])}`:"0")); return li;
+  $("recap").replaceChildren(...points.map((pts,k)=>{
+    const s=relireJour(questions[k]), li=el("li"), nom=el("span","",s.nom); nom.append(el("small","",s.artiste));
+    li.append(pochette(s.image),nom,el("b",pts?"":"zero",pts?`+${nb(pts)}`:"0")); return li;
   }));
   montrer("fin");
 }
 
-function carteJour(){
-  const n=numeroJour(), {points}=lireJour(n);
-  $("jourMois").textContent=dateJour(n,{month:"short"}); $("jourNumero").textContent=dateJour(n,{day:"numeric"});
-  $("jourEtat").textContent=points.length===NB_QUESTIONS?`Done: ${nb(points.reduce((a,b)=>a+b,0))} pts. New songs at midnight`
-    :points.length?`Continue at song ${points.length+1} of ${NB_QUESTIONS}`:"Same 10 songs for everyone";
+function cartesJour(){
+  const n=numeroJour();
+  for(const [code,defi] of Object.entries(DEFIS_JOUR)){
+    const {points}=lireJour(code,n), date=el("span","date"), texte=el("span","legende");
+    date.append(el("small","",dateJour(n,{month:"short"})),el("span","",dateJour(n,{day:"numeric"})));
+    texte.append(el("strong","",defi.nom),el("span","",points.length===NB_QUESTIONS?`Done: ${nb(points.reduce((a,b)=>a+b,0))} pts. New songs at midnight`
+      :points.length?`Continue at song ${points.length+1} of ${NB_QUESTIONS}`:defi.info));
+    $(defi.carte).replaceChildren(date,texte); $(defi.carte).onclick=()=>lancerJour(code);
+  }
 }
-$("versJour").onclick=lancerJour;
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden && !$("menu").hidden) carteJour(); });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && !$("menu").hidden) cartesJour(); });
 
 async function ouvrir(){
   const d=lireDefi(), lien=location.hash;
@@ -941,7 +986,7 @@ addEventListener("hashchange",()=>{ if(location.hash) ouvrir(); });
 
 // ---------- L'hymne de l'année ----------
 let nbJoueurs = 2;
-function menu(){ arreter(); carteJour(); montrer("menu"); }
+function menu(){ arreter(); cartesJour(); montrer("menu"); }
 
 function pageAnnees(){
   arreter();
