@@ -105,6 +105,19 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 #joueurs output{font:900 2rem var(--titre);min-width:1.6em;text-align:center}
 #listeStyles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:32px}
 .style{position:relative;display:block;padding:0;border-radius:16px;overflow:hidden;background:var(--nuit);text-align:left;transition:transform .15s}
+.style .photos.sans.plus{background:var(--jaune);color:var(--encre)}
+.artiste[aria-pressed=true]{outline:4px solid var(--jaune);outline-offset:-4px}
+.artiste[aria-pressed=true]:focus-visible{outline-offset:3px}
+.artiste[aria-pressed=true] img{opacity:.6}
+.artiste[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;background:var(--jaune);color:var(--encre);font:900 1.5rem/44px system-ui,sans-serif;text-align:center}
+#jouerMix{display:block;margin:-8px 0 24px}
+#barreMix{position:sticky;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px;padding:14px;border-radius:16px;background:var(--nuit);box-shadow:0 4px 20px #0006}
+#choisis{display:flex;flex-wrap:wrap;gap:6px}
+#choisis:empty{display:none}
+#choisis button{width:44px;height:44px;padding:0;border-radius:50%;overflow:hidden;background:var(--bleu)}
+#choisis img{display:block;width:100%;height:100%;object-fit:cover}
+#etatMix{flex:1;min-width:130px}
+#lancerMix:disabled{opacity:.5;cursor:default}
 .style .photos.sans{display:grid;place-items:center;grid-template-columns:1fr;aspect-ratio:4/1;background:var(--rouge);font:2.6rem/1 "Segoe UI Symbol",system-ui,sans-serif}
 .style:hover{transform:translateY(-4px)}
 .style .photos{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -214,12 +227,14 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
   <section id="accueil" hidden>
     <button class="lien" id="versStyles">Genres</button>
     <h1 id="nomStyle"></h1>
-    <p>Pick an artist. You hear a clip and get 4 answers. The faster you answer, the more points you score.</p>
+    <p id="introStyle"></p>
+    <button class="action" id="jouerMix"></button>
     <input id="recherche" type="search" placeholder="Search for any artist" aria-label="Search for any artist" autocomplete="off">
     <div id="artistes"></div>
     <h2 id="titreAilleurs" hidden>More on Deezer</h2>
     <div id="ailleurs"></div>
     <p id="aucun" role="status" hidden></p>
+    <div id="barreMix" hidden><div id="choisis"></div><span id="etatMix" role="status"></span><button class="action" id="lancerMix">Play my mix</button></div>
   </section>
 
   <section id="defi" class="colonne" hidden>
@@ -425,9 +440,73 @@ async function chargerTitres(id){
     const cle=nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[([].*$/,"").replace(/\s-\s.*$/,"").replace(/[^a-z0-9]/g,"")||nom;
     if(t.artist.id!==id || !t.preview || vus.has(cle)) continue;
     vus.add(cle);
-    titres.push(enTitre(t));
+    titres.push({...enTitre(t),nomArtiste:t.artist.name});
   }
   return titres.slice(0,NB_TITRES);
+}
+
+// ---------- Mix de plusieurs artistes ----------
+// Un mix se joue comme un artiste : [identifiant du record, nom, , {artistes, perso}]
+const MON_MIX = "My mix", MAX_MIX = 10, TITRES_MIX = 20;
+const codeGenre = nom => nom.toLowerCase().replace(/ /g,"-");
+const mixGenre = ([nom,artistes]) => ["mix-"+codeGenre(nom), `${nom==="All"?"All artists":nom} mix`, , {artistes}];
+const mixPerso = artistes => ["mix-x-"+artistes.map(a=>a[0]).sort((a,b)=>a-b).join("."), "Custom mix", , {artistes, perso:true}];
+const codeMix = p => `m${STYLES.some(s=>"mix-"+codeGenre(s[0])===p.artiste[0])?p.artiste[0].slice(4):"x"}_${p.tires.map(a=>a[0].toString(36)).join("_")}`;
+
+// Deezer limite le nombre de demandes : 10 artistes au plus par partie
+async function chargerMix(p,mix,defi){
+  p.tires=defi?defi.artistes:melange(mix.artistes).slice(0,MAX_MIX);
+  const listes=await Promise.all(p.tires.map(async a=>{
+    for(let essai=0;;essai++){
+      try{ return (await chargerTitres(a[0])).map(t=>({...t,artiste:a[1]||=t.nomArtiste,de:a[0]})); }
+      catch(e){ if(essai) return null; await new Promise(ok=>setTimeout(ok,1200)); }
+    }
+  }));
+  if(listes.every(l=>!l)) throw new Error("réseau");
+  p.tous=listes.flatMap(l=>l||[]);
+  const jouables=listes.filter(l=>l?.length).map(l=>l.slice(0,TITRES_MIX));
+  return jouables.length<2?[]:jouables.flat();
+}
+
+// Un titre de chaque artiste à tour de rôle
+function alterner(titres){
+  const piles=melange([...Map.groupBy?Map.groupBy(titres,t=>t.de).values():titres.reduce((m,t)=>m.set(t.de,[...(m.get(t.de)||[]),t]),new Map()).values()]).map(melange), ordre=[];
+  while(piles.some(l=>l.length)) for(const l of piles) if(l.length) ordre.push(l.pop());
+  return ordre;
+}
+
+// Un autre titre du même artiste parmi les réponses : reconnaître la voix ne suffit pas
+function optionsMix(titre,titres){
+  const noms=new Set([simplifier(titre.nom)]), options=[titre];
+  const ajouter=(liste,n)=>{ for(const t of melange(liste)){ if(!n) break; const k=simplifier(t.nom); if(noms.has(k)||options.includes(t)) continue; noms.add(k); options.push(t); n--; } };
+  ajouter(titres.filter(t=>t.de===titre.de),1);
+  ajouter(titres.filter(t=>t.de!==titre.de),4-options.length);
+  ajouter(titres,4-options.length);
+  return melange(options);
+}
+
+function lireMix(){
+  try{ const l=JSON.parse(localStorage.getItem("mix")); if(Array.isArray(l)) return l.filter(a=>Array.isArray(a)&&Number.isSafeInteger(a[0])&&a[1]).slice(0,MAX_MIX); }catch{}
+  return [];
+}
+let monMix = [];   // artistes choisis sur la page « My mix »
+
+function barreMix(message){
+  const n=monMix.length, r=n>1?memoire.lire(mixPerso(monMix)[0]):0;
+  $("choisis").replaceChildren(...monMix.map(a=>{
+    const b=el("button"); b.append(photo(a)); b.title=a[1]; b.setAttribute("aria-label",`Remove ${a[1]}`);
+    b.onclick=()=>choisirMix(a); return b;
+  }));
+  $("etatMix").textContent=message||(n<2?`Pick ${2-n} more artist${n?"":"s"} to play`:`${n} artists`+(r?`, best ${nb(r)} pts`:""));
+  $("lancerMix").disabled=n<2;
+  for(const b of document.querySelectorAll("#accueil .artiste")) b.setAttribute("aria-pressed",String(monMix.some(a=>a[0]===+b.dataset.id)));
+}
+function choisirMix(a){
+  if(monMix.some(x=>x[0]===a[0])) monMix=monMix.filter(x=>x[0]!==a[0]);
+  else if(monMix.length>=MAX_MIX) return barreMix(`${MAX_MIX} artists max. Remove one first.`);
+  else monMix=[...monMix,a];
+  try{localStorage.setItem("mix",JSON.stringify(monMix))}catch{}
+  barreMix();
 }
 
 // ---------- Défis ----------
@@ -435,22 +514,29 @@ async function chargerTitres(id){
 function lienDefi(p){
   const bonnes=p.questions.map(q=>q.options.indexOf(q)).join("");
   const ids=p.questions.flatMap(q=>q.options.map(t=>t.id.toString(36))).join("-");
-  return `${SITE}#defi=${p.artiste[0]}.${p.score}.${bonnes}.${ids}`;
+  return `${SITE}#defi=${p.artiste[3]?codeMix(p):p.artiste[0]}.${p.score}.${bonnes}.${ids}`;
 }
 
 function lireDefi(){
-  const m=location.hash.match(/^#defi=(\d+)\.(\d{1,5})\.([0-3]{1,20})\.([0-9a-z-]+)$/);
+  const m=location.hash.match(/^#defi=(\d+|m[a-z-]+(?:_[0-9a-z]{1,10}){2,10})\.(\d{1,5})\.([0-3]{1,20})\.([0-9a-z-]+)$/);
   if(!m) return null;
-  const artiste=ARTISTES.find(a=>a[0]===+m[1])||[+m[1]], ids=m[4].split("-").map(x=>parseInt(x,36));
+  const connu=i=>ARTISTES.find(a=>a[0]===i)||[i];
+  let artiste, artistes;
+  if(m[1][0]==="m"){   // mix : genre (ou « x » pour un mix perso) puis les artistes tirés
+    const [genre,...tires]=m[1].slice(1).split("_"), s=STYLES.find(s=>codeGenre(s[0])===genre);
+    artistes=tires.map(x=>connu(parseInt(x,36)));
+    artiste=s?mixGenre(s):mixPerso(artistes);
+  }else artiste=connu(+m[1]);
+  const ids=m[4].split("-").map(x=>parseInt(x,36));
   if(ids.length!==m[3].length*4 || !ids.every(Number.isSafeInteger)) return null;
-  return {artiste, score:+m[2], bonnes:[...m[3]].map(Number), ids};
+  return {artiste, artistes, score:+m[2], bonnes:[...m[3]].map(Number), ids};
 }
 
 async function questionsDuDefi(defi,titres){
   const connus=new Map(titres.map(t=>[t.id,t]));
   // Titres sortis du top depuis la création du défi : on les demande un par un
   await Promise.all([...new Set(defi.ids)].filter(i=>!connus.has(i)).map(async i=>{
-    try{ const t=await deezer(`track/${i}`); if(t.preview) connus.set(i,enTitre(t)); }catch{}
+    try{ const t=await deezer(`track/${i}`); if(t.preview) connus.set(i,defi.artistes?{...enTitre(t),artiste:t.artist.name}:enTitre(t)); }catch{}
   }));
   return defi.bonnes.map((b,n)=>{
     const options=defi.ids.slice(n*4,n*4+4).map(i=>connus.get(i));
@@ -482,26 +568,26 @@ function debloquerSon(){
 }
 
 async function lancer(artiste,defi=null){
-  const [id,nom]=artiste;
+  const [id,nom,,mix]=artiste;
   // Lecture d'un silence pendant le clic, pour que le navigateur autorise le son ensuite
   debloquerSon();
   const p = partie = {artiste, defi, score:0, index:-1, resultats:[], ouverte:false};
   hymne=null; $("attenteRetour").onclick=accueil;
-  $("attenteTexte").textContent=`Loading songs by ${nom}…`; $("attenteRetour").hidden=true;
+  $("attenteTexte").textContent=mix?"Mixing the songs…":`Loading songs by ${nom}…`; $("attenteRetour").hidden=true;
   montrer("attente");
   try{
-    p.titres=await chargerTitres(id);
+    p.titres=mix?await chargerMix(p,mix,defi):await chargerTitres(id);
     if(p.titres.length<4) throw new Error("pas assez de titres");
-    if(defi) p.questions=await questionsDuDefi(defi,p.titres);
+    if(defi) p.questions=await questionsDuDefi(defi,p.tous||p.titres);
     if(defi && !p.questions.length) throw new Error("défi illisible");
   }catch(e){
     if(partie!==p) return;
-    $("attenteTexte").textContent=p.titres?.length<4?`There aren't enough songs by ${nom} to play. Try another artist.`:"The songs couldn't be loaded. Check your connection or ad blocker, then try again.";
+    $("attenteTexte").textContent=p.titres?.length<4?(mix?"There aren't enough songs in this mix to play. Try other artists.":`There aren't enough songs by ${nom} to play. Try another artist.`):"The songs couldn't be loaded. Check your connection or ad blocker, then try again.";
     $("attenteRetour").hidden=false; return;
   }
   if(partie!==p) return;
   const prises=new Set((p.questions||[]).map(q=>q.id));
-  p.reserve=melange(p.titres.filter(t=>!prises.has(t.id)));
+  p.reserve=(mix?alterner:melange)(p.titres.filter(t=>!prises.has(t.id)));
   p.questions??=p.reserve.splice(0,NB_QUESTIONS);
   $("nomArtiste").textContent=nom;
   montrer("jeu"); suivante(p);
@@ -524,7 +610,7 @@ function poser(p){
   $("debloquer").hidden=true;
   chrono(DUREE);
 
-  const options=titre.options??=melange([titre,...melange(p.titres.filter(t=>t!==titre)).slice(0,3)]);
+  const options=titre.options??=p.artiste?.[3]?optionsMix(titre,p.titres):melange([titre,...melange(p.titres.filter(t=>t!==titre)).slice(0,3)]);
   p.boutons=options.map(t=>{
     const b=el("button","option"); b.disabled=true;
     const nom=el("span","",t.nom); if(t.artiste) nom.append(el("small","",t.artiste));
@@ -609,8 +695,8 @@ function arreter(){ partie=null; hymne=null; audio.pause(); audio.onplaying=audi
 function terminer(p){
   arreter();
   if(p.jour) return finJour(p.jour);
-  $("rejouer").hidden=$("aimer").hidden=false; $("defier").textContent="Challenge a friend";
-  $("changer").textContent="Change artist"; $("changer").onclick=accueil;
+  $("rejouer").hidden=false; $("aimer").hidden=!!p.artiste[3]; $("defier").textContent="Challenge a friend";
+  $("changer").textContent=p.artiste[3]?(p.artiste[3].perso?"Edit my mix":"See the artists"):"Change artist"; $("changer").onclick=accueil;
   const [id,nom]=p.artiste, bons=p.resultats.filter(r=>r.points).length, ancien=memoire.lire(id);
   if(p.score>ancien) memoire.ecrire(id,p.score);
   $("finArtiste").textContent=nom;
@@ -623,7 +709,8 @@ function terminer(p){
   $("etatDefi").hidden=$("lienDefi").hidden=true;
   $("defier").onclick=()=>partager(p);
   $("recap").replaceChildren(...p.resultats.map(r=>{
-    const li=el("li"); li.append(pochette(r.titre.image),el("span","",r.titre.nom),el("b",r.points?"":"zero",r.points?`+${nb(r.points)}`:"0")); return li;
+    const li=el("li"); const t=el("span","",r.titre.nom); if(r.titre.artiste) t.append(el("small","",r.titre.artiste));
+    li.append(pochette(r.titre.image),t,el("b",r.points?"":"zero",r.points?`+${nb(r.points)}`:"0")); return li;
   }));
   $("rejouer").onclick=()=>lancer(p.artiste);
   const aimer=()=>{ $("aimer").textContent=favoris.a(id)?"♥\uFE0E Liked":"♡\uFE0E Like artist"; $("aimer").setAttribute("aria-pressed",String(favoris.a(id))); };
@@ -747,10 +834,11 @@ async function ouvrir(){
     if(!a){ $("attenteTexte").textContent="This challenge couldn't be loaded. Check your connection and the link, then try again."; return; }
     d.artiste=enArtiste(a);
   }
-  $("defiTitre").textContent=`You've been challenged on ${d.artiste[1]}`;
+  $("defiTitre").textContent=`You've been challenged on ${d.artiste[3]?"the ":""}${d.artiste[1]}`;
   $("defiScore").textContent=`${nb(d.score)} pts`;
   style=STYLES.find(s=>s[1].some(a=>a[0]===d.artiste[0]))||STYLES.at(-1);
-  $("relever").onclick=()=>lancer(d.artiste,d);
+  if(d.artiste[3]) style=STYLES.find(s=>mixGenre(s)[0]===d.artiste[0])||[MON_MIX,ARTISTES];
+  $("relever").onclick=()=>{ if(d.artiste[3]?.perso) monMix=d.artistes; lancer(d.artiste,d); };
   montrer("defi");
 }
 
@@ -768,13 +856,13 @@ function photo([id,,code]){
 
 function pageStyles(){
   arreter(); oublierDefi();
-  $("listeStyles").replaceChildren(...[[AIMES,favoris.liste],...STYLES].map(s=>{
+  $("listeStyles").replaceChildren(...[[AIMES,favoris.liste],[MON_MIX,lireMix()],...STYLES].map(s=>{
     const b=el("button","style"), photos=el("span","photos"), bas=el("span","bas");
     // « All » montre un artiste de 4 styles différents
     photos.append(...(s[0]==="All"?[1,2,3,7].map(n=>STYLES[n][1][0]):s[1].slice(0,4)).map(photo));
-    if(!s[1].length){ photos.className="photos sans"; photos.textContent="♥\uFE0E"; }
+    if(!s[1].length){ photos.className="photos sans"; photos.textContent="♥\uFE0E"; if(s[0]===MON_MIX){ photos.classList.add("plus"); photos.textContent="+"; } }
     bas.append(el("strong","",s[0]),el("small","",`${s[1].length} artist${s[1].length===1?"":"s"}`));
-    b.append(photos,bas); b.onclick=()=>{ style=s; accueil(); }; return b;
+    b.append(photos,bas); b.onclick=()=>{ style=s; if(s[0]===MON_MIX){ style=[MON_MIX,ARTISTES]; monMix=lireMix(); } accueil(); }; return b;
   }));
   montrer("styles");
 }
@@ -784,8 +872,13 @@ const enArtiste = a => [a.id,a.name,a.picture_medium?.match(/\/artist\/([0-9a-f]
 function carteArtiste(a){
   const r=memoire.lire(a[0]), b=el("button","artiste");
   b.append(photo(a),el("span","nom",a[1]),el("span","record",r?`Best ${nb(r)} pts`:"Not played yet"));
+  const c=el("div","case");
+  if(style[0]===MON_MIX){
+    b.dataset.id=a[0]; b.setAttribute("aria-pressed",String(monMix.some(x=>x[0]===a[0]))); b.onclick=()=>choisirMix(a);
+    c.append(b); return c;
+  }
   b.onclick=()=>lancer(a);
-  const c=el("div","case"), coeur=el("button","coeur");
+  const coeur=el("button","coeur");
   const dessiner=()=>{ const oui=favoris.a(a[0]); coeur.textContent=oui?"♥\uFE0E":"♡\uFE0E"; coeur.setAttribute("aria-pressed",String(oui)); };
   coeur.setAttribute("aria-label",`Like ${a[1]}`); dessiner();
   coeur.onclick=()=>{ favoris.basculer(a); dessiner(); };
@@ -798,11 +891,18 @@ function accueil(){
   if(style[0]===AIMES) style=[AIMES,favoris.liste];
   const [nom,artistes]=style;
   $("nomStyle").textContent=nom==="All"?"All artists":nom;
+  const perso=nom===MON_MIX, mix=perso?null:mixGenre(style), record=mix?memoire.lire(mix[0]):0;
+  $("introStyle").textContent=perso?"Pick 2 to 10 artists from the list or the search, then play. Your mix is saved on this device."
+    :"Pick an artist, or play a mix of them. You hear a clip and get 4 answers. The faster you answer, the more points you score.";
+  $("jouerMix").hidden=perso||artistes.length<2; $("jouerMix").textContent="Play a mix"+(record?` (best ${nb(record)} pts)`:"");
+  $("jouerMix").onclick=()=>lancer(mix);
+  $("barreMix").hidden=!perso; if(perso) barreMix();
   $("recherche").value=""; $("artistes").replaceChildren(...artistes.map(carteArtiste)); chercher();
   montrer("accueil");
 }
 $("quitter").onclick=()=>partie?.jour?menu():accueil();
 $("refuser").onclick=$("versStyles").onclick=pageStyles;
+$("lancerMix").onclick=()=>lancer(mixPerso(monMix));
 $("chercher").onclick=()=>{ style=STYLES.at(-1); accueil(); $("recherche").focus(); };
 
 // Filtre la liste affichée tout de suite, puis complète avec le catalogue Deezer
