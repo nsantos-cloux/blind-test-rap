@@ -52,6 +52,48 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 .lien::before{content:"←";font-size:1.3rem;line-height:1}
 .lien:hover{background:var(--jaune)}
 #styles>.lien,#accueil>.lien,#annees>.lien{position:sticky;top:12px;z-index:5;margin-bottom:22px}
+#rooms,#salon,#podium{padding-bottom:110px}
+#rooms h1,#salon h1{font-size:clamp(2.2rem,9vw,3.4rem);margin:22px 0 10px}
+#rooms p,#salon p{color:var(--doux)}
+#rooms label{display:block;margin:22px 0 8px;font-weight:700}
+#rooms input,#chercherRoom{width:100%;font:inherit;font-size:1.1rem;padding:14px 16px;border:0;border-radius:12px;color:var(--encre);background:var(--blanc)}
+#rooms .boutons{margin:18px 0 0}
+#rooms form{margin-top:30px;padding-top:8px;border-top:1px solid #4a55e0}
+#codeRoom{max-width:200px;text-transform:uppercase;letter-spacing:.2em;font-weight:800}
+#codeRoom::placeholder{letter-spacing:.2em;font-weight:500}
+#etatRooms{margin-top:18px;color:var(--jaune)!important;font-weight:700}
+#salonCode{letter-spacing:.14em}
+#salon h2{font-size:1.3rem;margin:30px 0 12px}
+#salon .boutons{margin:16px 0 0}
+#joueursRoom,#rangs{list-style:none;padding:0}
+#joueursRoom li,#rangs li{display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 0;border-top:1px solid #4a55e0}
+#joueursRoom .absent,#rivaux .absent{opacity:.5}
+#joueursRoom .qui,#rangs .qui{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800}
+#joueursRoom small,#rangs small{display:block;font-weight:500;color:var(--doux)}
+#joueursRoom img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+#artistesRoom{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin-top:16px}
+#artistesRoom .artiste .nom{padding-bottom:12px}
+.artiste{position:relative}
+#barreRoom{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--nuit);box-shadow:0 -4px 20px #0006}
+#barreRoom div{max-width:520px;margin:auto;display:flex;align-items:center;gap:14px}
+#barreRoom span{flex:1}
+#barreRoom button:disabled{opacity:.5;cursor:default}
+#rivaux{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+#rivaux span{padding:7px 12px;border-radius:12px;background:var(--nuit);font-size:.95rem;font-variant-numeric:tabular-nums}
+#rivaux .moi{outline:2px solid var(--jaune)}
+#rivaux .fait{background:#0b7041}
+.option.choisie{background:var(--jaune);opacity:1}
+#podium h1{font-size:clamp(2.2rem,10vw,3.8rem);margin:22px 0;overflow-wrap:anywhere}
+#rangs{margin-bottom:26px}
+#rangs b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+#rangs .place{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--nuit);font-weight:900}
+#rangs li:first-child .place{background:var(--jaune);color:var(--encre)}
+#attenteHote{color:var(--doux);margin-bottom:20px}
+#recapRoom{list-style:none;padding:0}
+#recapRoom li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #4a55e0}
+#recapRoom img{width:44px;height:44px;border-radius:6px}
+#recapRoom span{flex:1;min-width:0;overflow-wrap:anywhere}
+#recapRoom small{display:block;color:var(--doux)}
 #etapes{display:flex;gap:5px;margin:12px 0 22px}
 #etapes i{flex:1;height:6px;border-radius:3px;background:var(--nuit)}
 #etapes .ici{background:var(--blanc)} #etapes .ok{background:#3ddb91} #etapes .non{background:#ff6b7c}
@@ -97,6 +139,7 @@ h1,h2{font-family:var(--titre);font-weight:900;line-height:1.02;letter-spacing:-
 .jour .date{flex:none;width:96px;border-radius:14px;overflow:hidden;background:var(--blanc);color:var(--encre);text-align:center;font:900 3rem/1.35 var(--titre)}
 .jour .date small{display:block;padding:5px 0;background:var(--nuit);color:var(--blanc);font:800 .95rem/1.2 "Segoe UI",system-ui,sans-serif}
 .jour .legende{padding:0}
+.jour.salle{grid-column:1/-1;background:#0b7041}
 .jour.rap{background:var(--nuit)}
 .jour.rap .date small{background:var(--rouge)}
 #choix small,#recap small{display:block;font-size:.875rem;font-weight:500;opacity:.75}
@@ -184,6 +227,7 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
     <div id="jeux">
       <button class="carte jour" id="versJour"></button>
       <button class="carte jour rap" id="versJourRap"></button>
+      <button class="carte jour salle" id="versRooms"><span class="date"><small>Room</small><span>+</span></span><span class="legende"><strong>Play together</strong><span>Share a code, everyone adds their artists, then play the same quiz live</span></span></button>
       <button class="carte" id="versQuiz"><span class="mosaique"></span><span class="legende"><strong>Guess the song</strong><span>You have 10 seconds</span></span></button>
       <button class="carte claire" id="versHymne"><span class="mosaique"></span><span class="legende"><strong>Anthem of the year</strong><span>Vote with your friends</span></span></button>
     </div>
@@ -264,6 +308,44 @@ footer{text-align:center;color:var(--doux);font-size:.875rem;padding:0 20px 28px
     </div>
     <button class="action" id="debloquer" hidden>Play the sound</button>
     <div id="choix"></div>
+    <div id="rivaux" hidden></div>
+  </section>
+
+  <section id="rooms" class="colonne" hidden>
+    <button class="lien versMenu">All games</button>
+    <h1>Play together</h1>
+    <p>Everyone plays on their own phone. Create a room, or join one with a friend's code.</p>
+    <label for="pseudo">Your name</label>
+    <input id="pseudo" maxlength="16" autocomplete="nickname">
+    <div class="boutons" id="blocCreer"><button class="action" id="creerRoom">Create a room</button></div>
+    <form id="formRoom"><label for="codeRoom">Room code</label>
+      <input id="codeRoom" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+      <div class="boutons"><button class="action" id="entrerRoom">Join the room</button></div></form>
+    <p id="etatRooms" role="status" hidden></p>
+  </section>
+
+  <section id="salon" class="colonne" hidden>
+    <button class="lien" id="quitterRoom">Leave</button>
+    <p style="margin-top:22px">Room code</p>
+    <h1 id="salonCode" style="margin-top:0"></h1>
+    <div class="boutons"><button class="action" id="inviter">Invite friends</button></div>
+    <p id="etatInvite" role="status" hidden></p>
+    <h2>Players</h2>
+    <ul id="joueursRoom"></ul>
+    <h2 id="titreMesArtistes"></h2>
+    <input id="chercherRoom" type="search" placeholder="Search for any artist" aria-label="Search for any artist" autocomplete="off">
+    <div id="artistesRoom"></div>
+    <p id="aucunRoom" role="status" hidden></p>
+    <div id="barreRoom"><div><span id="etatSalon" role="status"></span><button class="action" id="demarrer">Start</button></div></div>
+  </section>
+
+  <section id="podium" class="colonne" hidden>
+    <button class="lien" id="quitterPodium">Leave</button>
+    <h1 id="podiumTitre"></h1>
+    <ol id="rangs"></ol>
+    <p id="attenteHote" hidden></p>
+    <div class="boutons"><button class="action" id="rejouerRoom">Play again</button></div>
+    <ol id="recapRoom"></ol>
   </section>
 
   <section id="fin" class="colonne" hidden>
@@ -404,6 +486,7 @@ const nb = n => n.toLocaleString("en-US");
 const melange = t => { t=[...t]; for(let i=t.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t[i],t[j]]=[t[j],t[i]]} return t; };
 const el = (balise, classe, texte) => { const e=document.createElement(balise); if(classe)e.className=classe; if(texte!=null)e.textContent=texte; return e; };
 const pochette = url => { const i=el("img"); i.src=url; i.alt=""; return i; };
+let salle = null;      // room en cours : code, joueur, questions…
 const memoire = {
   lire(id){ try{return +localStorage.getItem("record-"+id)||0}catch{return 0} },
   ecrire(id,v){ try{localStorage.setItem("record-"+id,v)}catch{} }
@@ -419,7 +502,7 @@ const favoris = {
 };
 try{ const l=JSON.parse(localStorage.getItem("favoris")); if(Array.isArray(l)) favoris.liste=l.filter(a=>Array.isArray(a)&&Number.isSafeInteger(a[0])&&a[1]); }catch{}
 const AIMES = "Liked artists";
-function montrer(id){ for(const s of ["menu","styles","annees","ecoute","vote","sacre","accueil","defi","attente","jeu","fin"]) $(s).hidden = s!==id; scrollTo(0,0); }
+function montrer(id){ for(const s of ["menu","styles","annees","ecoute","vote","sacre","accueil","defi","attente","jeu","fin","rooms","salon","podium"]) $(s).hidden = s!==id; $("rivaux").hidden=!salle; scrollTo(0,0); }
 
 // Deezer n'autorise pas fetch() depuis une page, mais accepte le JSONP.
 let compteur = 0;
@@ -695,7 +778,7 @@ function repondre(p,choix){
   setTimeout(()=>suivante(p),PAUSE);
 }
 
-function arreter(){ partie=null; hymne=null; audio.pause(); audio.onplaying=audio.onerror=null; }
+function arreter(){ partie=null; hymne=null; $("choix").style.visibility=""; audio.pause(); audio.onplaying=audio.onerror=null; }
 
 function terminer(p){
   arreter();
@@ -871,7 +954,9 @@ function cartesJour(){
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && !$("menu").hidden) cartesJour(); });
 
 async function ouvrir(){
-  const d=lireDefi(), lien=location.hash;
+  const d=lireDefi(), lien=location.hash, room=lien.match(/^#room=([a-z]{4})$/i)?.[1].toUpperCase();
+  if(salle) oublierRoom();
+  if(room) return ouvrirRoom(room);
   if(!d) return menu();
   arreter();
   if(!d.artiste[1]){   // artiste trouvé par la recherche : on demande son nom à Deezer
@@ -949,7 +1034,7 @@ function accueil(){
   $("recherche").value=""; $("artistes").replaceChildren(...artistes.map(carteArtiste)); chercher();
   montrer("accueil");
 }
-$("quitter").onclick=()=>partie?.jour?menu():accueil();
+$("quitter").onclick=()=>salle?quitterRoom():partie?.jour?menu():accueil();
 $("refuser").onclick=$("versStyles").onclick=pageStyles;
 $("lancerMix").onclick=()=>lancer(mixPerso(monMix));
 $("chercher").onclick=()=>{ style=STYLES.at(-1); accueil(); $("recherche").focus(); };
@@ -1139,6 +1224,245 @@ function sacrer(h){
   montrer("sacre");
   if(!egalite) extrait(h,ordre[0],()=>{},()=>{});
 }
+// ---------- Rooms : le même quiz en direct, chacun sur son téléphone ----------
+// Le serveur (functions/api/room.js) tient l'horloge et les scores. L'hôte prépare les questions.
+const MAX_PAR_JOUEUR = 3;
+const ERREURS_ROOM = {introuvable:"This room doesn't exist or has expired. Check the code.", complet:"This room is full.", "nom pris":"Someone in this room already has that name. Pick another one.",
+  "nom manquant":"Enter your name first.", "joueur inconnu":"You're no longer in this room. Join it again.", indisponible:"Rooms aren't available yet. Try again later."};
+const messageRoom = e => ERREURS_ROOM[e.message]||"The room isn't responding. Check your connection and try again.";
+
+async function api(action,donnees={}){
+  const envoi=Date.now();
+  const r=await fetch("api/room",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action,...donnees}),signal:AbortSignal.timeout?.(8000)});
+  const rep=await r.json(); if(!r.ok) throw new Error(rep.erreur);
+  if(rep.maintenant) rep.ecart=rep.maintenant-(envoi+Date.now())/2;   // différence entre l'horloge du serveur et la nôtre
+  return rep;
+}
+const apiRoom = (action,donnees) => { const s=salle; return api(action,{code:s.code,joueur:s.joueur,manche:s.manche,...donnees}).then(r=>{ if(salle===s) recevoir(r); return r; }); };
+
+function pageRooms(code="",message=""){
+  arreter(); montrer("rooms");
+  try{ $("pseudo").value||=localStorage.getItem("pseudo")||""; }catch{}
+  $("codeRoom").value=code; $("blocCreer").hidden=!!code;
+  $("etatRooms").textContent=message; $("etatRooms").hidden=!message;
+}
+async function entrerRoom(action,donnees){
+  const nom=$("pseudo").value.trim(), dire=t=>{ $("etatRooms").textContent=t; $("etatRooms").hidden=!t; };
+  if(!nom){ dire(ERREURS_ROOM["nom manquant"]); $("pseudo").focus(); return; }
+  debloquerSon();   // pendant le clic, pour que le son parte tout seul ensuite
+  try{localStorage.setItem("pseudo",nom)}catch{}
+  $("creerRoom").disabled=$("entrerRoom").disabled=true; dire("Connecting…");
+  try{ const r=await api(action,{nom,...donnees}); dire(""); demarrerRoom(r.code,r.joueur); }
+  catch(e){ dire(messageRoom(e)); }
+  $("creerRoom").disabled=$("entrerRoom").disabled=false;
+}
+$("versRooms").onclick=()=>{ oublierDefi(); pageRooms(); };
+$("creerRoom").onclick=()=>entrerRoom("creer",{});
+$("formRoom").onsubmit=e=>{ e.preventDefault(); entrerRoom("rejoindre",{code:$("codeRoom").value.trim().toUpperCase()}); };
+
+function demarrerRoom(code,joueur){
+  salle={code,joueur,manche:0,mesArtistes:null};
+  try{sessionStorage.setItem("room-"+code,joueur)}catch{}
+  history.replaceState(null,"",location.pathname+location.search+"#room="+code);
+  $("chercherRoom").value=""; $("etatInvite").hidden=true; suggestions=null;
+  boucleRoom(salle);
+}
+function ouvrirRoom(code){   // lien reçu, ou page rechargée pendant une partie
+  let joueur=null; try{ joueur=sessionStorage.getItem("room-"+code); }catch{}
+  if(joueur){ arreter(); $("attenteTexte").textContent="Back to the room…"; $("attenteRetour").hidden=false; $("attenteRetour").onclick=quitterRoom; montrer("attente"); demarrerRoom(code,joueur); }
+  else pageRooms(code);
+}
+function oublierRoom(){ if(!salle) return; clearTimeout(salle.minuteur); clearTimeout(salle.depart); salle=null; arreter(); }
+function quitterRoom(){
+  const s=salle; oublierRoom(); oublierDefi();
+  if(s){ try{sessionStorage.removeItem("room-"+s.code)}catch{} api("quitter",{code:s.code,joueur:s.joueur}).catch(()=>{}); }
+  menu();
+}
+$("quitterRoom").onclick=$("quitterPodium").onclick=quitterRoom;
+
+// Demande l'état de la room en boucle, sauf quand la page est cachée
+async function boucleRoom(s){
+  clearTimeout(s.minuteur);
+  if(salle!==s) return;
+  if(!document.hidden && !s.demande){
+    s.demande=true;
+    try{ await apiRoom("etat"); }
+    catch(e){
+      if(salle===s && (e.message==="introuvable"||e.message==="joueur inconnu")){
+        try{sessionStorage.removeItem("room-"+s.code)}catch{}
+        oublierRoom(); oublierDefi(); return pageRooms(e.message==="introuvable"?"":s.code,messageRoom(e));
+      }
+    }
+    s.demande=false;
+  }
+  if(salle===s) s.minuteur=setTimeout(()=>boucleRoom(s),s.etat?.etat==="jeu"?900:1800);
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && salle) boucleRoom(salle); });
+
+function recevoir(r){
+  if(salle.etat && r.maintenant<salle.etat.maintenant) return;   // réponse arrivée en retard
+  salle.etat=r; salle.ecart=r.ecart; salle.manche=r.manche; if(r.questions) salle.questions=r.questions;
+  if(r.etat==="salon") afficherSalon(r); else if(r.etat==="jeu") afficherQuestion(r); else afficherPodium(r);
+}
+
+// --- Salon ---
+let suggestions=null;
+function afficherSalon(r){
+  const moi=r.joueurs.find(j=>j.moi), hote=r.joueurs.find(j=>j.hote);
+  if($("salon").hidden){ arreter(); montrer("salon"); salle.mesArtistes=moi.artistes; listerArtistesRoom(); }
+  $("salonCode").textContent=r.code;
+  $("joueursRoom").replaceChildren(...r.joueurs.map(j=>{
+    const li=el("li",j.present?"":"absent"), qui=el("span","qui",j.nom+(j.moi?" (you)":""));
+    qui.append(el("small","",(j.hote?"Host. ":"")+(!j.present?"Away":j.artistes.length?j.artistes.map(a=>a[1]).join(", "):"Choosing artists…")));
+    li.append(qui,...j.artistes.map(photo)); return li;
+  }));
+  const nbArtistes=new Set(r.joueurs.flatMap(j=>j.artistes.map(a=>a[0]))).size;
+  $("demarrer").hidden=!moi.hote; $("demarrer").disabled=!nbArtistes||salle.prepare;
+  if(!salle.prepare && !salle.souci) $("etatSalon").textContent=!nbArtistes?"Add at least one artist to start":moi.hote?`${nbArtistes} artist${nbArtistes>1?"s":""}, ${r.joueurs.length} player${r.joueurs.length>1?"s":""}`:`Waiting for ${hote.nom} to start`;
+}
+function listerArtistesRoom(){
+  const texte=$("chercherRoom").value.trim(), q=simplifier(texte), n=++recherche, choisis=salle.mesArtistes;
+  clearTimeout(attenteRecherche);
+  $("titreMesArtistes").textContent=`Your artists (${choisis.length} of ${MAX_PAR_JOUEUR})`;
+  suggestions??=[...favoris.liste,...melange(ARTISTES)].slice(0,Math.max(12,favoris.liste.length));
+  const uniques=l=>[...new Map(l.map(a=>[a[0],a])).values()];
+  const dessiner=liste=>$("artistesRoom").replaceChildren(...liste.map(a=>{
+    const b=el("button","artiste"); b.append(photo(a),el("span","nom",a[1])); b.setAttribute("aria-pressed",String(choisis.some(x=>x[0]===a[0]))); b.onclick=()=>choisirRoom(a); return b;
+  }));
+  const dire=t=>{ $("aucunRoom").textContent=t; $("aucunRoom").hidden=!t; };
+  dire("");
+  if(!texte) return dessiner(uniques([...choisis,...suggestions]));
+  const connus=q?ARTISTES.filter(a=>simplifier(a[1]).includes(q)).slice(0,12):[];
+  dessiner(connus);
+  if(texte.length<2) return;
+  if(!connus.length) dire("Searching…");
+  attenteRecherche=setTimeout(async()=>{
+    const d=await deezer(`search/artist?limit=15&q=${encodeURIComponent(texte)}`).catch(()=>null);
+    if(n!==recherche||!salle) return;
+    const tous=uniques([...connus,...(d?.data||[]).filter(a=>a.nb_fan>=100).map(enArtiste)]);
+    dessiner(tous); dire(tous.length?"":d?"No artist found. Try another name.":"The Deezer search isn't responding. Try again in a moment.");
+  },350);
+}
+function choisirRoom(a){
+  const s=salle, l=s.mesArtistes;
+  if(l.some(x=>x[0]===a[0])) s.mesArtistes=l.filter(x=>x[0]!==a[0]);
+  else if(l.length>=MAX_PAR_JOUEUR){ $("titreMesArtistes").textContent=`${MAX_PAR_JOUEUR} artists max. Remove one first.`; $("titreMesArtistes").scrollIntoView({block:"center"}); return; }
+  else s.mesArtistes=[...l,a];
+  s.souci=false; $("chercherRoom").value=""; listerArtistesRoom();
+  apiRoom("artistes",{liste:s.mesArtistes}).catch(e=>{ if(salle===s){ s.mesArtistes=s.etat.joueurs.find(j=>j.moi).artistes; listerArtistesRoom(); $("aucunRoom").textContent=messageRoom(e); $("aucunRoom").hidden=false; } });
+}
+$("chercherRoom").oninput=()=>{ if(salle) listerArtistesRoom(); };
+$("inviter").onclick=async()=>{
+  const url=SITE+"#room="+salle.code, texte=`Join my Blindz room. Code: ${salle.code}`, dire=t=>{ $("etatInvite").textContent=t; $("etatInvite").hidden=false; };
+  if(navigator.share && matchMedia("(pointer:coarse)").matches){ try{ await navigator.share({text:texte,url}); return; }catch(e){ if(e.name==="AbortError") return; } }
+  try{ await navigator.clipboard.writeText(`${texte} ${url}`); dire("Invite copied. Paste it in your chat."); }catch{ dire(`Send this link: ${url}`); }
+};
+
+// Un artiste de chaque joueur à tour de rôle, 10 au plus
+function artistesDeLaRoom(joueurs){
+  const piles=melange(joueurs.filter(j=>j.artistes.length).map(j=>melange(j.artistes))), pris=new Map();
+  while(pris.size<MAX_MIX && piles.some(l=>l.length)) for(const l of piles){ const a=l.pop(); if(a && pris.size<MAX_MIX) pris.set(a[0],a); }
+  return [...pris.values()];
+}
+$("demarrer").onclick=async()=>{
+  const s=salle; debloquerSon();
+  s.prepare=true; s.souci=false; $("demarrer").disabled=true; $("etatSalon").textContent="Mixing the songs…";
+  try{
+    const artistes=artistesDeLaRoom(s.etat.joueurs), p={};
+    let titres=artistes.length>1?await chargerMix(p,{artistes},{artistes}):[];
+    if(!titres.length) titres=(await chargerTitres(artistes[0][0])).map(t=>({...t,artiste:artistes[0][1],de:artistes[0][0]}));
+    if(titres.length<4) throw new Error("pas assez de titres");
+    const questions=alterner(titres).slice(0,NB_QUESTIONS).map(t=>{
+      const options=optionsMix(t,titres); return {bonne:options.indexOf(t),son:t.son,options:options.map(({id,nom,artiste,image})=>({id,nom,artiste,image}))};
+    });
+    if(salle===s) await apiRoom("lancer",{questions});
+  }catch(e){
+    if(salle===s){ s.souci=true; $("etatSalon").textContent=e.message==="pas assez de titres"?"Not enough songs. Add other artists.":"The songs couldn't be loaded. Try again."; }
+  }
+  s.prepare=false; if(salle===s) $("demarrer").disabled=false;
+};
+
+// --- Quiz ---
+function afficherQuestion(r){
+  const s=salle, cle=r.manche+"."+r.q, moi=r.joueurs.find(j=>j.moi);
+  if(partie?.cle!==cle){
+    clearTimeout(s.depart); audio.pause(); audio.onplaying=audio.onerror=null;
+    const p=partie={cle,room:true,ouverte:false,debut:null,q:r.q,bonne:s.questions[r.q].bonne,choix:moi.choix};
+    if($("jeu").hidden) montrer("jeu");
+    $("nomArtiste").textContent=`Room ${r.code}`; $("numero").textContent=`${r.q+1} of ${r.nb}`;
+    $("message").className=""; $("message").textContent=r.q?"Next song…":"Get ready…"; $("debloquer").hidden=true; chrono(DUREE);
+    p.boutons=s.questions[r.q].options.map((t,i)=>{
+      const b=el("button","option"), nom=el("span","",t.nom); b.disabled=true; if(t.artiste) nom.append(el("small","",t.artiste));
+      b.append(pochette(t.image),nom,el("em")); b.onclick=()=>repondreRoom(p,i); return b;
+    });
+    $("choix").replaceChildren(...p.boutons); $("choix").style.visibility="hidden";   // tout le monde découvre les réponses en même temps
+    if(!r.revele) s.depart=setTimeout(()=>jouerQuestion(p),Math.max(0,r.debut-s.ecart-Date.now()));
+    const apres=s.questions[r.q+1]; if(apres){ const a=new Audio(); a.preload="auto"; a.src=apres.son; p.precharge=a; }
+  }
+  const p=partie;
+  $("score").textContent=`${nb(moi.score)} pts`;
+  const mes=new Map(moi.mes);
+  $("etapes").replaceChildren(...Array.from({length:r.nb},(_,i)=>el("i",i<r.q||(i===r.q&&r.revele)?(mes.get(i)?"ok":"non"):i===r.q?"ici":"")));
+  $("rivaux").replaceChildren(...[...r.joueurs].sort((a,b)=>b.score-a.score||a.n-b.n).map(j=>
+    el("span",[j.moi?"moi":"",j.present?"":"absent",(r.revele?j.gain>0:j.repondu)?"fait":""].join(" ").trim(),`${j.nom} ${nb(j.score)}`+(r.revele&&j.gain?` (+${nb(j.gain)})`:!r.revele&&j.repondu?" ✓":""))));
+  if(r.revele && !p.revelee){
+    p.revelee=true; p.ouverte=false; clearTimeout(s.depart); $("debloquer").hidden=true; $("choix").style.visibility="";
+    const choix=moi.choix;
+    p.boutons.forEach((b,i)=>{ b.disabled=true; b.classList.remove("choisie"); if(i===p.bonne){ b.classList.add("vraie"); b.lastChild.textContent="Correct"; } else if(i===choix){ b.classList.add("fausse"); b.lastChild.textContent="Wrong"; } });
+    $("message").textContent=moi.gain?`+${nb(moi.gain)} pts`:choix===null?"Time's up, 0 pts":"Wrong, 0 pts"; $("message").className=moi.gain?"gain":"";
+  }
+}
+function jouerQuestion(p){
+  if(partie!==p||p.revelee) return;
+  const valable=()=>partie===p&&!p.revelee;
+  $("choix").style.visibility="";
+  if(p.choix!==null){ p.boutons[p.choix].classList.add("choisie"); $("message").textContent="Waiting for the others…"; }   // page rechargée après avoir répondu
+  else $("message").textContent="Loading the sound…";
+  audio.onplaying=()=>{
+    if(!valable()||p.debut||p.choix!==null) return;
+    p.debut=performance.now(); p.ouverte=true; $("debloquer").hidden=true; $("message").textContent="What song is this?";
+    p.boutons.forEach(b=>b.disabled=false); ticRoom(p);
+  };
+  audio.onerror=()=>{ if(valable()&&!p.debut) $("message").textContent="This clip won't load. Wait for the next song."; };
+  audio.src=salle.questions[p.q].son; jouer(valable);
+}
+function ticRoom(p){
+  if(partie!==p||!p.ouverte) return;
+  const reste=Math.max(0,DUREE-(performance.now()-p.debut)/1000); chrono(reste);
+  if(!reste){ p.ouverte=false; p.boutons.forEach(b=>b.disabled=true); $("message").textContent="Time's up…"; return; }
+  setTimeout(()=>ticRoom(p),50);
+}
+async function repondreRoom(p,choix){
+  if(partie!==p||!p.ouverte) return;
+  p.ouverte=false; p.choix=choix;
+  const temps=(performance.now()-p.debut)/1000, s=salle;
+  p.boutons.forEach((b,i)=>{ b.disabled=true; if(i===choix) b.classList.add("choisie"); });
+  $("message").textContent="Waiting for the others…";
+  for(let essai=0;essai<3 && partie===p && !p.revelee;essai++){
+    try{ await apiRoom("repondre",{manche:+p.cle.split(".")[0],q:p.q,choix,temps}); return; }
+    catch{ await new Promise(ok=>setTimeout(ok,500)); }
+  }
+}
+
+// --- Podium ---
+function afficherPodium(r){
+  const moi=r.joueurs.find(j=>j.moi), hote=r.joueurs.find(j=>j.hote), rangs=[...r.joueurs].sort((a,b)=>b.score-a.score||a.n-b.n), haut=rangs[0].score;
+  const gagnants=rangs.filter(j=>j.score===haut);
+  $("rejouerRoom").hidden=!moi.hote; $("attenteHote").hidden=moi.hote; $("attenteHote").textContent=`Waiting for ${hote.nom} to play again`;
+  if(!$("podium").hidden) return;
+  arreter(); montrer("podium");
+  $("podiumTitre").textContent=gagnants.length>1?"It's a tie!":gagnants[0].moi?"You win!":`${gagnants[0].nom} wins!`;
+  $("rangs").replaceChildren(...rangs.map(j=>{
+    const li=el("li"); li.append(el("span","place",String(1+rangs.filter(x=>x.score>j.score).length)),el("span","qui",j.nom+(j.moi?" (you)":"")),el("b","",`${nb(j.score)} pts`)); return li;
+  }));
+  const mes=new Map(moi.mes);
+  $("recapRoom").replaceChildren(...salle.questions.map((q,i)=>{
+    const t=q.options[q.bonne], li=el("li"), nom=el("span","",t.nom); nom.append(el("small","",t.artiste));
+    li.append(pochette(t.image),nom,el("b","",mes.get(i)?`+${nb(mes.get(i))}`:"0")); return li;
+  }));
+}
+$("rejouerRoom").onclick=async()=>{ debloquerSon(); $("rejouerRoom").disabled=true; try{ await apiRoom("salon"); }catch{} $("rejouerRoom").disabled=false; };
+
 // Photos de l'accueil : 6 artistes pour le quiz, 6 pochettes de tubes pour l'hymne
 const VITRINE_ARTISTES = [564,1191615,10583405,4050205,8909272,13];
 const VITRINE_POCHETTES = ["fd00ebd6d30d7253f813dba3bb1c66a9", "107c2b43f10c249077c1f7618563bb63", "d26b907ad10293b61b3d1b4b845e153b", "7985ef4ccd9e66af2fc3c18d629689aa", "98610629a40996b61b3d24bd5ab8c2e1", "b0e936124f59e669ddba02ebe5893f95"];
