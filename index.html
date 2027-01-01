@@ -2,17 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// L'ancienne adresse renvoie vers la nouvelle, liens de défi compris
+if(location.hostname.endsWith(".github.io")) location.replace("https://blindz.pages.dev/"+location.search+location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Guess the song against the clock, from rap to pop, or vote with friends for the anthem of the year.">
 <meta name="theme-color" content="#2430c9">
-<meta property="og:title" content="Ten Seconds, music games with friends">
+<meta property="og:title" content="Blindz, music games with friends">
 <meta property="og:description" content="Guess the song against the clock, from rap to pop, or vote with friends for the anthem of the year.">
 <meta property="og:image" content="https://blindz.pages.dev/icone-512.png">
-<meta name="apple-mobile-web-app-title" content="Ten Seconds">
+<meta name="apple-mobile-web-app-title" content="Blindz">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
-<title>Ten Seconds, music games with friends</title>
+<title>Blindz, music games with friends</title>
 <style>
 :root{
   --bleu:#2430c9; --nuit:#141b78; --blanc:#fff; --encre:#10143f;
@@ -803,7 +807,7 @@ function finJour(n){
   $("bilan").textContent=`${bons} out of ${points.length} correct. New songs at midnight.`;
   $("etatDefi").hidden=$("lienDefi").hidden=$("rejouer").hidden=$("aimer").hidden=true;
   $("defier").textContent="Share my result";
-  $("defier").onclick=()=>envoyer(`Ten Seconds, ${dateJour(n,{month:"short",day:"numeric"})}\n${points.map(x=>x?"🟩":"🟥").join("")}\n${nb(score)} pts. Can you beat me?\n`,SITE);
+  $("defier").onclick=()=>envoyer(`Blindz, ${dateJour(n,{month:"short",day:"numeric"})}\n${points.map(x=>x?"🟩":"🟥").join("")}\n${nb(score)} pts. Can you beat me?\n`,SITE);
   $("changer").textContent="All games"; $("changer").onclick=menu;
   $("recap").replaceChildren(...ids.map((id,k)=>{
     const s=sonJour(SONS_JOUR.find(x=>x[0]===id)), li=el("li"), nom=el("span","",s.nom); nom.append(el("small","",s.artiste));
